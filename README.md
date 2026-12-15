@@ -1,2 +1,61 @@
 # SE2-Mission-Marker-Suppression
-Provides the option to hide Mission &amp; Contracts GPS from the HUD.
+
+Provides the option to hide Mission & Contracts GPS from the HUD.
+
+Space Engineers 2 prototype plugin (`SE2MissionMarkers.dll`). You hide them from the normal GPS screen, and the mission is not cancelled.
+
+## Before you run it
+
+This is a prototype plugin, not part of the game. A plugin is code that runs inside Space
+Engineers 2 with the same access to your PC as any program you start, and it is not signed or
+checked by anyone. Only run it if you trust the person who gave you this zip, and back up any
+save you care about first.
+
+## Try it
+
+1. Unzip anywhere.
+2. Double-click `launch.cmd`. It finds Space Engineers 2 through Steam and starts it with the plugin.
+   If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"` once in PowerShell.
+3. Load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
+   System > Contracts and press the same show/hide button you use for your own GPS points.
+
+Prefer starting from Steam? Add this to the game's Launch Options instead:
+`-plugins:"C:\full\path\to\SE2MissionMarkers.dll"`
+
+## What it does
+
+- The show/hide button now works on the HUD for mission and contract markers. In the plain game it only
+  hides them on the map.
+- The mission itself is untouched, and the marker keeps following its target.
+- If all your mission markers are hidden, the next step's marker starts hidden too. If any is showing, new
+  ones show.
+- No copies are added to your GPS list. The setting is the game's own per-marker one.
+
+## Keys
+
+None.
+
+## Known limits
+
+- Mission markers stay in the game's System > Contracts group; they cannot be moved into your own groups.
+- No recolouring: the game's GPS screen has no colour control for any marker.
+- Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
+  may show again after loading a world. Hide them again.
+- Only the HUD marker is hidden, not the mission objectives text.
+- Prototype: single player only unless stated otherwise.
+- Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
+
+## Logs
+
+- Plugin: `%APPDATA%\SpaceEngineers2\MissionMarkers\`
+- Game: `%APPDATA%\SpaceEngineers2\Temp\Logs\` (search for "Plugin NOT loaded" if nothing happens)
+
+## Third-party
+
+Uses [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`), MIT licence - see
+`0Harmony-LICENSE.txt`.
+
+## Build from source
+
+`run-game.ps1` builds, deploys a copy to `bin\Deploy` and launches the game.
+`package.ps1` makes the shareable zip in `dist\`.
