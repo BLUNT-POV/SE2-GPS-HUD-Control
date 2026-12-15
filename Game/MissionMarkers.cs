@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Keen.Game2.Client.UI.MapScreen;
 using Keen.Game2.Simulation.GameSystems.Contracts;
 using Keen.Game2.Simulation.GameSystems.GPS;
 using Keen.Game2.Simulation.GameSystems.Missions;
@@ -94,6 +95,23 @@ internal static class MissionMarkers
         }
     }
 
+    // ---- GPS list row. Its style paints every read-only row grey, shown or hidden ("ReadOnly" and
+    // "Hidden.ReadOnly" both use the Disabled colour), so a mission row never showed its state.
+
+    /// <summary>Postfix on GPSMarkerViewModel.IsReadOnly (getter): mission rows get the normal bright/dim colours.
+    /// A nameless one stays read-only, because the list renames nameless markers that aren't.</summary>
+    public static void ReadOnlyPostfix(GPSMarkerViewModel __instance, bool ____isContractMarker, ref bool __result)
+    {
+        if (____isContractMarker && !string.IsNullOrWhiteSpace(__instance.GPSMarker.Name))
+            __result = false;
+    }
+
+    /// <summary>Postfix on GPSViewModel.CanEditMarker (getter): mission markers still can't be edited or deleted.</summary>
+    public static void CanEditPostfix(GPSViewModel __instance, ref bool __result)
+    {
+        if (__result && __instance.SelectedMarker is { } row && !row.GPSMarker.GPSMarkerType.Editable)
+            __result = false;
+    }
     private static bool IsMissionMarker(GPSMarker marker)
         => marker is ContractHUDMarker || (_missionType != null && ReferenceEquals(marker.GPSMarkerType, _missionType));
 

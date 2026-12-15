@@ -26,6 +26,8 @@ Prefer starting from Steam? Add this to the game's Launch Options instead:
 
 - The show/hide button now works on the HUD for mission and contract markers. In the plain game it only
   hides them on the map.
+- Their rows in the list are bright when shown and dim when hidden, like your own points. In the plain game
+  they are always grey.
 - The mission itself is untouched, and the marker keeps following its target.
 - If all your mission markers are hidden, the next step's marker starts hidden too. If any is showing, new
   ones show.
@@ -37,7 +39,8 @@ None.
 
 ## Known limits
 
-- Mission markers stay in the game's System > Contracts group; they cannot be moved into your own groups.
+- Mission markers stay in the game's System > Contracts group; they cannot be moved into your own
+  groups, edited or deleted.
 - No recolouring: the game's GPS screen has no colour control for any marker.
 - Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
   may show again after loading a world. Hide them again.

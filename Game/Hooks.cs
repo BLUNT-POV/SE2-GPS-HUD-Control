@@ -23,7 +23,7 @@ namespace SE2MissionMarkers.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!;
+    public static Feature Main = null!, Row = null!;
 
     public static void Declare()
     {
@@ -34,6 +34,12 @@ internal static class Hooks
             f.Postfix(renderer, "DrawHUDMarkers", typeof(MissionMarkers), nameof(MissionMarkers.DrawPostfix));
             f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(MissionMarkers), nameof(MissionMarkers.HiddenPostfix));
         });
+
+        Row = Feature.Define("Mission rows in the GPS list show on/off", f =>
+        {
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel", "get_IsReadOnly", typeof(MissionMarkers), nameof(MissionMarkers.ReadOnlyPostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "get_CanEditMarker", typeof(MissionMarkers), nameof(MissionMarkers.CanEditPostfix));
+        }, Main);
     }
 
     /// <summary>Engine thread, 1 Hz (called by the plugin's pump). Nothing to poll.</summary>
