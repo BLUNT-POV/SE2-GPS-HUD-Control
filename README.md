@@ -45,8 +45,8 @@ Prefer starting from Steam? Add this to the game's Launch Options instead:
 
 The plugin adds no keys. One of the game's own is worth knowing:
 
-- **H - Unstack Markers.** When the HUD shows "[3] GPS Markers", press H to list the name and distance of each
-  marker in the stack. Press it again to step through the other views. The game's controls list calls it
+- **H - Unstack Markers.** When the HUD shows more than 1 marker as a group, press H to unstack them and list
+  the name and distance of each marker in the stack. Press it again to step through the other views. The game's controls list calls it
   "Change Marker Granularity".
 
 ## Known limits
