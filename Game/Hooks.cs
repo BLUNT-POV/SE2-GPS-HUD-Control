@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!;
 
     public static void Declare()
     {
@@ -39,6 +39,13 @@ internal static class Hooks
         {
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel", "get_IsReadOnly", typeof(MissionMarkers), nameof(MissionMarkers.ReadOnlyPostfix));
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "get_CanEditMarker", typeof(MissionMarkers), nameof(MissionMarkers.CanEditPostfix));
+        }, Main);
+
+        Text = Feature.Define("Mission text hides with the mission markers", f =>
+        {
+            const string panels = "Keen.Game2.Client.UI.ToggleableUI.ToggleableUIClientSessionComponent";
+            f.NeedMethod(panels, "ApplyAll");
+            f.Postfix(panels, "IsVisible", typeof(MissionText), nameof(MissionText.VisiblePostfix));
         }, Main);
 
         Far = Feature.Define("Hide ore, block and antenna markers over 5 km away", f =>

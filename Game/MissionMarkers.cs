@@ -45,6 +45,7 @@ internal static class MissionMarkers
             _renderer = __instance;
             _known = new();
             _allHidden = false;
+            MissionText.Follow(false);   // until this world's markers have been seen
             _shown = _hidden = 0;
             _loggedShown = _loggedHidden = -1;
             _missionType = Singleton<DefinitionManager>.Instance.GetConfiguration<MissionConfiguration>()?.MissionGPSType;
@@ -53,6 +54,7 @@ internal static class MissionMarkers
         else if (_shown + _hidden > 0)
         {   // last frame's result; a frame with no mission marker (between two steps) keeps the previous one
             _allHidden = _shown == 0;
+            MissionText.Follow(_allHidden);
             if (_shown != _loggedShown || _hidden != _loggedHidden)
             {
                 _loggedShown = _shown;

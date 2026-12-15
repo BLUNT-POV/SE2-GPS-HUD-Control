@@ -34,6 +34,8 @@ Prefer starting from Steam? Add this to the game's Launch Options instead:
   hides them on the map.
 - Their rows in the list are bright when shown and dim when hidden, like your own points. In the plain game
   they are always grey.
+- When every mission marker is hidden, the mission text box and the Colonization Progress bar at the top left
+  disappear too. Show a mission marker again and they come back.
 - The mission itself is untouched, and the marker keeps following its target.
 - If all your mission markers are hidden, the next step's marker starts hidden too. If any is showing, new
   ones show.
