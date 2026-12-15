@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!;
 
     public static void Declare()
     {
@@ -41,7 +41,7 @@ internal static class Hooks
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "get_CanEditMarker", typeof(MissionMarkers), nameof(MissionMarkers.CanEditPostfix));
         }, Main);
 
-        Far = Feature.Define("Hide ore and block markers over 5 km away", f =>
+        Far = Feature.Define("Hide ore, block and antenna markers over 5 km away", f =>
         {
             const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
             FarMarkers.BlockMarker = f.NeedType("Keen.Game2.Client.GameSystems.GPS.BlockMarkersClientSessionComponent+BlockHUDMarker");
@@ -49,6 +49,15 @@ internal static class Hooks
             f.Postfix(renderer, "DrawHUDMarkers", typeof(FarMarkers), nameof(FarMarkers.DrawPostfix));
             f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(FarMarkers), nameof(FarMarkers.HiddenPostfix));
         });
+
+        Rows = Feature.Define("Distant ore, blocks and antennas rows in the GPS list", f =>
+        {
+            const string screen = "Keen.Game2.Client.UI.MapScreen.GPSViewModel", row = "Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel";
+            f.Postfix(screen, "UpdateTreeItems", typeof(FarRows), nameof(FarRows.TreePostfix));
+            f.Prefix(screen, "set_SelectedMarker", typeof(FarRows), nameof(FarRows.SelectPrefix));
+            f.Postfix(row, "get_IsReadOnly", typeof(FarRows), nameof(FarRows.ReadOnlyPostfix));
+            f.Postfix(row, "get_Distance", typeof(FarRows), nameof(FarRows.DistancePostfix));
+        }, Far);
     }
 
     /// <summary>Engine thread, 1 Hz (called by the plugin's pump). Nothing to poll.</summary>

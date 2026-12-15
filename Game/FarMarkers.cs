@@ -1,6 +1,7 @@
 using Keen.Game2.Simulation.WorldObjects.Voxels;
 using Keen.Game2.Client.GameSystems.PlayerControl;
 using Keen.Game2.Client.GameSystems.GPS;
+using Keen.Game2.Simulation.GameSystems.Antennas;
 using Keen.Game2.Simulation.GameSystems.GPS;
 using Keen.VRage.Library.Definitions;
 using Keen.VRage.Library.Mathematics;
@@ -10,9 +11,10 @@ using SE2Core;
 namespace SE2GPSControl.Game;
 
 /// <summary>
-/// Keeps far-away ore markers and block markers (blocks with "show on HUD" on) off the HUD. The game has
-/// no distance limit for either, so a build on the other side of the planet still shows up.
-/// Only the HUD drawing changes: the blocks' settings and the map are untouched. Own GPS points, antenna,
+/// Keeps far-away ore markers, block markers (blocks with "show on HUD" on) and antenna markers off the
+/// HUD, each with its own switch (FarSettings, set from the GPS screen: FarRows). The game has no distance
+/// limit for ore and blocks, so a build on the other side of the planet still shows up.
+/// Only this player's HUD drawing changes: the blocks' settings and the map are untouched. Own GPS points,
 /// fast travel and backpack markers are not affected.
 /// </summary>
 internal static class FarMarkers
@@ -27,7 +29,7 @@ internal static class FarMarkers
     private static GPSMarkerTypeDefinition? _oreType;
     private static Vector3D _anchor;
     [ThreadStatic] private static bool _ready;   // this thread is drawing the HUD and _anchor is current
-    private static int _far, _loggedFar;
+    private static (int Ore, int Blocks, int Antennas) _far, _loggedFar;
 
     /// <summary>Prefix on GPSMarkerRenderSessionComponent.DrawHUDMarkers.</summary>
     public static void DrawPrefix(object __instance, PlayerControllerComponent ____playerControllerComponent)
@@ -35,16 +37,16 @@ internal static class FarMarkers
         if (!ReferenceEquals(_renderer, __instance))
         {
             _renderer = __instance;
-            _loggedFar = 0;
+            _loggedFar = default;
             _oreType = Singleton<DefinitionManager>.Instance.GetConfiguration<OreDetectorHUDConfiguration>()?.OreDepositGPSType;
             Log.Write($"Far markers: ore marker type {(_oreType == null ? "NOT FOUND" : "found")}, limit {MaxDistance / 1000:0.#} km.");
         }
         else if (_far != _loggedFar)
         {
             _loggedFar = _far;
-            Log.Write($"Far markers: {_far} ore/block markers beyond {MaxDistance / 1000:0.#} km kept off the HUD.");
+            Log.Write($"Far markers kept off the HUD: {_far.Ore} ore (the game can draw one twice), {_far.Blocks} blocks, {_far.Antennas} antennas.");
         }
-        _far = 0;
+        _far = default;
         if (____playerControllerComponent == null)
             return;
         _anchor = GPSMarkerHelpers.GetAnchorPosition(____playerControllerComponent);   // same point the HUD distances use
@@ -60,12 +62,13 @@ internal static class FarMarkers
         if (!_ready || __result)
             return;
         bool ore = _oreType != null && ReferenceEquals(__instance.GPSMarkerType, _oreType);
-        if (!ore && __instance.GetType() != BlockMarker)
+        bool block = !ore && __instance.GetType() == BlockMarker;
+        bool antenna = !ore && !block && __instance is AntennaMarkersSessionComponent.AntennaHUDMarker;
+        if (!(ore && FarSettings.HideOre || block && FarSettings.HideBlocks || antenna && FarSettings.HideAntennas))
             return;
-        if ((__instance.Position - _anchor).LengthSquared() > MaxDistance * MaxDistance)
-        {
-            _far++;
-            __result = true;
-        }
+        if ((__instance.Position - _anchor).LengthSquared() <= MaxDistance * MaxDistance)
+            return;
+        if (ore) _far.Ore++; else if (block) _far.Blocks++; else _far.Antennas++;
+        __result = true;
     }
 }

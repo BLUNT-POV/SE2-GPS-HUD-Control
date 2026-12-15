@@ -24,8 +24,12 @@ Prefer starting from Steam? Add this to the game's Launch Options instead:
 
 ## What it does
 
-- Ore markers, and markers of blocks set to show on the HUD, disappear from the HUD when they are more than
-  5 km away. Nearby ones still show. Block settings and the map are not changed.
+- Three new rows under System in the GPS list: **Distant ore**, **Distant blocks** (blocks with "Show On HUD"
+  switched on) and **Distant antennas**. Select one and press the show/hide button to show or hide every
+  marker of that kind more than 5 km away. Bright means shown, dim means hidden. Nearby ones always show.
+  Ore and blocks start hidden, antennas start shown.
+- Those rows only change your own screen: block settings, the map and other players are not affected. Your
+  choice is kept in `settings.json` next to the DLL.
 - The show/hide button now works on the HUD for mission and contract markers. In the plain game it only
   hides them on the map.
 - Their rows in the list are bright when shown and dim when hidden, like your own points. In the plain game
@@ -46,7 +50,7 @@ None.
 - No recolouring: the game's GPS screen has no colour control for any marker.
 - Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
   may show again after loading a world. Hide them again.
-- The 5 km limit is fixed. Own GPS points, antenna, fast travel and backpack markers have no distance limit.
+- The 5 km limit is fixed. Own GPS points, fast travel and backpack markers have no distance limit.
 - Only the HUD marker is hidden, not the mission objectives text.
 - Prototype: single player only unless stated otherwise.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
