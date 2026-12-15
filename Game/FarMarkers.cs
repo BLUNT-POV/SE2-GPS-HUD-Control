@@ -7,7 +7,7 @@ using Keen.VRage.Library.Mathematics;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace SE2MissionMarkers.Game;
+namespace SE2GPSControl.Game;
 
 /// <summary>
 /// Keeps far-away ore markers and block markers (blocks with "show on HUD" on) off the HUD. The game has

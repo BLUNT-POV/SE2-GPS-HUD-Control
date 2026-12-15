@@ -1,8 +1,8 @@
-# SE2-Mission-Marker-Suppression
+# SE2 GPS Control
 
-Provides the option to hide Mission & Contracts GPS from the HUD.
+Control over the GPS markers on the HUD: hide Mission & Contracts GPS, and keep far-away ore and block markers off the screen.
 
-Space Engineers 2 prototype plugin (`SE2MissionMarkers.dll`). You hide them from the normal GPS screen, and the mission is not cancelled.
+Space Engineers 2 prototype plugin (`SE2GPSControl.dll`). You hide mission markers from the normal GPS screen, and the mission is not cancelled.
 
 ## Before you run it
 
@@ -20,10 +20,12 @@ save you care about first.
    System > Contracts and press the same show/hide button you use for your own GPS points.
 
 Prefer starting from Steam? Add this to the game's Launch Options instead:
-`-plugins:"C:\full\path\to\SE2MissionMarkers.dll"`
+`-plugins:"C:\full\path\to\SE2GPSControl.dll"`
 
 ## What it does
 
+- Ore markers, and markers of blocks set to show on the HUD, disappear from the HUD when they are more than
+  5 km away. Nearby ones still show. Block settings and the map are not changed.
 - The show/hide button now works on the HUD for mission and contract markers. In the plain game it only
   hides them on the map.
 - Their rows in the list are bright when shown and dim when hidden, like your own points. In the plain game
@@ -44,13 +46,14 @@ None.
 - No recolouring: the game's GPS screen has no colour control for any marker.
 - Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
   may show again after loading a world. Hide them again.
+- The 5 km limit is fixed. Own GPS points, antenna, fast travel and backpack markers have no distance limit.
 - Only the HUD marker is hidden, not the mission objectives text.
 - Prototype: single player only unless stated otherwise.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
 
 ## Logs
 
-- Plugin: `%APPDATA%\SpaceEngineers2\MissionMarkers\`
+- Plugin: `%APPDATA%\SpaceEngineers2\GPSControl\`
 - Game: `%APPDATA%\SpaceEngineers2\Temp\Logs\` (search for "Plugin NOT loaded" if nothing happens)
 
 ## Third-party

@@ -9,7 +9,7 @@ param([switch]$NoBuild, [switch]$NoLaunch)
 $ErrorActionPreference = "Stop"
 
 $repo = $PSScriptRoot
-$name = "SE2MissionMarkers"
+$name = "SE2GPSControl"
 $deployDir = Join-Path $repo "bin\Deploy"
 $deployed = Join-Path $deployDir "$name.dll"
 
@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force $deployDir | Out-Null
 Copy-Item (Join-Path $repo "bin\Debug\*.dll") $deployDir -Force   # plugin + 0Harmony.dll
 Copy-Item (Join-Path $repo "bin\Debug\*.pdb") $deployDir -Force -ErrorAction SilentlyContinue
 Write-Host "Deployed: $deployed"
-Write-Host "Plugin log: $env:APPDATA\SpaceEngineers2\MissionMarkers\"
+Write-Host "Plugin log: $env:APPDATA\SpaceEngineers2\GPSControl\"
 Write-Host "Game log:   $env:APPDATA\SpaceEngineers2\Temp\Logs\"
 
 $plugins = $deployed

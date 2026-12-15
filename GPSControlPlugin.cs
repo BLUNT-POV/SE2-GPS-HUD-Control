@@ -3,10 +3,10 @@ using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace SE2MissionMarkers;
+namespace SE2GPSControl;
 
 /// <summary>
-/// SE2 prototype: MissionMarkers.
+/// SE2 prototype: GPS Control.
 ///
 /// TODO: one paragraph on what the player experiences and how the prototype does it.
 ///
@@ -16,22 +16,22 @@ namespace SE2MissionMarkers;
 ///   *.cs       the prototype's own logic, on plain data. No Keen.* namespaces except math.
 ///   SE2Core\   shared core, vendored from the skill (log, sessions, features, compat). Don't edit.
 ///
-/// Load: SpaceEngineers2.exe "-plugins:C:\path\to\SE2MissionMarkers.dll"
-/// Log:  %APPDATA%\SpaceEngineers2\MissionMarkers\MissionMarkers*.log
+/// Load: SpaceEngineers2.exe "-plugins:C:\path\to\SE2GPSControl.dll"
+/// Log:  %APPDATA%\SpaceEngineers2\GPSControl\GPSControl*.log
 /// </summary>
-public class MissionMarkersPlugin : IPlugin, IDisposable
+public class GPSControlPlugin : IPlugin, IDisposable
 {
     private readonly Timer _timer;
     private bool _installed;
     private int _tickQueued;
     private volatile bool _disposed;
 
-    public MissionMarkersPlugin(PluginHost host)
+    public GPSControlPlugin(PluginHost host)
     {
         // Keep the constructor tiny. The game relaunches itself once at startup, so this runs in
         // a bootstrapper process too, long before the engine or Avalonia exist. Never patch,
         // bind ports or touch game/Avalonia types here.
-        Log.Init("MissionMarkers");
+        Log.Init("GPSControl");
         Log.Write("Plugin loaded.");
         _timer = new Timer(_ => Pump(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1));
     }
@@ -48,7 +48,7 @@ public class MissionMarkersPlugin : IPlugin, IDisposable
                     _installed = true;
                     // Declares every feature, checks all its game hooks/members exist, then patches
                     // only the features that are complete. Logs one ON/OFF line per feature.
-                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.MissionMarkers".ToLowerInvariant())); }
+                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.GPSControl".ToLowerInvariant())); }
                     catch (Exception ex) { Log.Write($"Install failed: {ex}"); }
                 }
 
@@ -62,7 +62,7 @@ public class MissionMarkersPlugin : IPlugin, IDisposable
                             return;
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
-                        global::SE2MissionMarkers.Game.Hooks.Tick();
+                        global::SE2GPSControl.Game.Hooks.Tick();
                     });
                 }
             }

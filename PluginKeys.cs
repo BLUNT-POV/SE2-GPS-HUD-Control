@@ -2,7 +2,7 @@
 using System.Text.Json;
 using Keen.VRage.Core.Input;
 
-namespace SE2MissionMarkers;
+namespace SE2GPSControl;
 
 /// <summary>
 /// Keys a player can rebind without rebuilding. Resolve each key ONCE and poll the result:

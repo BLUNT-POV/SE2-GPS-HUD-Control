@@ -13,7 +13,7 @@
     <!-- Game2.Client defines its own AsyncVoidMethodBuilder; harmless, and a reminder to avoid async void. -->
     <NoWarn>$(NoWarn);CS1685</NoWarn>
     <!-- Nothing about your PC goes into the DLL: every path the compiler bakes in (the debug-symbol
-         path, [CallerFilePath], exception stack traces) becomes /_/SE2MissionMarkers/... instead of
+         path, [CallerFilePath], exception stack traces) becomes /_/SE2GPSControl/... instead of
          C:\Users\<you>\source\repos\..., and Release builds make no .pdb (it holds full source paths).
          So a plugin you share doesn't carry your Windows username or folder layout. Debug builds keep
          their .pdb for debugging. -->

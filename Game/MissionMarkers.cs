@@ -9,7 +9,7 @@ using Keen.VRage.Library.Definitions;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace SE2MissionMarkers.Game;
+namespace SE2GPSControl.Game;
 
 /// <summary>
 /// Makes the GPS screen's show/hide button work on the HUD for mission and contract markers.

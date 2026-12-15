@@ -1,7 +1,7 @@
 using Keen.Game2.Simulation.GameSystems.GPS;
 using SE2Core;
 
-namespace SE2MissionMarkers.Game;
+namespace SE2GPSControl.Game;
 
 /// <summary>
 /// The plugin's features and every game hook/member each one needs. SE2Core runs Declare() once
