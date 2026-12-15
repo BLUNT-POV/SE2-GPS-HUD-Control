@@ -43,7 +43,11 @@ Prefer starting from Steam? Add this to the game's Launch Options instead:
 
 ## Keys
 
-None.
+The plugin adds no keys. One of the game's own is worth knowing:
+
+- **H - Unstack Markers.** When the HUD shows "[3] GPS Markers", press H to list the name and distance of each
+  marker in the stack. Press it again to step through the other views. The game's controls list calls it
+  "Change Marker Granularity".
 
 ## Known limits
 
@@ -53,7 +57,6 @@ None.
 - Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
   may show again after loading a world. Hide them again.
 - The 5 km limit is fixed. Own GPS points, fast travel and backpack markers have no distance limit.
-- Only the HUD marker is hidden, not the mission objectives text.
 - Prototype: single player only unless stated otherwise.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
 
