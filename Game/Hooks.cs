@@ -43,9 +43,8 @@ internal static class Hooks
 
         Text = Feature.Define("Mission text hides with the mission markers", f =>
         {
-            const string panels = "Keen.Game2.Client.UI.ToggleableUI.ToggleableUIClientSessionComponent";
-            f.NeedMethod(panels, "ApplyAll");
-            f.Postfix(panels, "IsVisible", typeof(MissionText), nameof(MissionText.VisiblePostfix));
+            f.NeedType("Keen.Game2.Client.UI.Shared.Mission.MissionObjectives.MissionObjectivesPanel");
+            f.NeedType("Keen.Game2.Client.UI.Shared.Mission.ColonizationNotification.ColonizationNotificationView");
         }, Main);
 
         Far = Feature.Define("Hide ore, block and antenna markers over 5 km away", f =>
@@ -67,6 +66,6 @@ internal static class Hooks
         }, Far);
     }
 
-    /// <summary>Engine thread, 1 Hz (called by the plugin's pump). Nothing to poll.</summary>
-    public static void Tick() { }
+    /// <summary>Engine thread, 1 Hz (called by the plugin's pump).</summary>
+    public static void Tick() => MissionText.Tick();
 }
