@@ -13,21 +13,21 @@ save you care about first.
 
 ## Try it
 
-1. Unzip anywhere.
-2. Double-click `launch.cmd`. It finds Space Engineers 2 through Steam and starts it with the plugin.
-   If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"` once in PowerShell.
-3. Load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
-   System > Contracts and press the same show/hide button you use for your own GPS points.
+Unzip into `C:\Games\GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
+in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it one of two ways:
 
-Prefer starting from Steam? Add one line to the game's Launch Options (Steam > Space Engineers 2 > Properties).
-Swap the part in [brackets] for your own location:
+- **Option 1: double-click `launch.cmd`** in that folder. It finds Space Engineers 2 through Steam and
+  starts it with the plugin. If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"`
+  once in PowerShell.
+- **Option 2: start from Steam.** Right-click Space Engineers 2 in your Steam Library > Properties >
+  Launch Options, and add `-plugins:"C:\Games\GPSControl\SE2GPSControl.dll"` (if you used your own plugins folder,
+  put its path there instead).
 
-- **Unzipped download:** `-plugins:"[folder you unzipped to]\SE2GPSControl.dll"`
-- **Built from source:** `-plugins:"[install drive location]\SE2GPSControl\bin\Deploy\SE2GPSControl.dll"`
-
-Example: `-plugins:"H:\SE2-Prototype\SE2GPSControl\bin\Deploy\SE2GPSControl.dll"`
-
-Keep `0Harmony.dll` in the same folder as `SE2GPSControl.dll`; the plugin needs both.
+In game: load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
+System > Contracts and press the same show/hide button you use for your own GPS points.
+**Using more than one plugin from Steam?** Put them all in one `-plugins:` entry with a `;` between them.
+With two separate entries, only the first plugin starts.
+`-plugins:"C:\Games\GPSControl\SE2GPSControl.dll;C:\Games\OtherPlugin\OtherPlugin.dll"`
 
 ## What it does
 
@@ -81,4 +81,5 @@ Uses [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`), MIT licenc
 ## Build from source
 
 `run-game.ps1` builds, deploys a copy to `bin\Deploy` and launches the game.
+The built plugin is `[install drive location]\SE2GPSControl\bin\Deploy\SE2GPSControl.dll`.
 `package.ps1` makes the shareable zip in `dist\`.
