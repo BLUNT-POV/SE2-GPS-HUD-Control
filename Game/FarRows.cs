@@ -1,5 +1,8 @@
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Data;
 using Keen.Game2.Client.UI.Library.Controls.CustomControls.AdvancedTreeView;
 using Keen.Game2.Client.UI.MapScreen;
 using Keen.Game2.Simulation.GameSystems.GPS;
@@ -9,11 +12,12 @@ using Keen.VRage.Library.Definitions;
 using Keen.VRage.Library.Mathematics;
 using Keen.VRage.Library.Utils;
 using SE2Core;
+using Vector3D = Keen.VRage.Library.Mathematics.Vector3D;
 
 namespace SE2GPSControl.Game;
 
 /// <summary>
-/// A row under System in the GPS screen: Distant blocks (antennas and ore have their own groups: OreRows). It is a
+/// A row under System in the GPS screen: Distant Blocks (antennas and ore have their own groups: OreRows). It is a
 /// switch that looks like a marker, so the screen's own show/hide button, sound and bright/dim colours
 /// work on it. Its marker exists only inside this screen: it is never added to the game's marker
 /// lists, so it can't appear on the HUD or map and is never saved.
@@ -39,7 +43,7 @@ internal static class FarRows
         Log.Write("GPS screen opened: distant blocks row added.");
         return
         [
-            Row("Distant blocks", FarSettings.HideBlocks, v => FarSettings.HideBlocks = v),
+            Row("Distant Blocks", FarSettings.HideBlocks, v => FarSettings.HideBlocks = v),
         ];
 
         GPSMarkerViewModel Row(string name, bool hidden, Action<bool> set)
@@ -58,6 +62,7 @@ internal static class FarRows
     /// <summary>Postfix on GPSViewModel.UpdateTreeItems: the list was just rebuilt, put the rows back in.</summary>
     public static void TreePostfix(GPSViewModel __instance, Entity ____player, AvaloniaList<ITreeItem> ____treeItems, string ____searchString)
     {
+        Install();
         if (!Rows.TryGetValue(__instance, out var rows))
             Rows.Add(__instance, rows = Create(__instance, ____player));
 
@@ -85,10 +90,43 @@ internal static class FarRows
             __result = false;
     }
 
-    /// <summary>Postfix on GPSMarkerViewModel.Distance (getter): the row shows the limit instead of a distance.</summary>
+    /// <summary>Postfix on GPSMarkerViewModel.Distance (getter): the limit, for sorting; the row says it in words.</summary>
     public static void DistancePostfix(GPSMarkerViewModel __instance, ref float __result)
     {
         if (IsRow(__instance))
             __result = (float)(FarMarkers.MaxDistance / 1000);
+    }
+
+    // ---- "over 5 km" in the distance column, where a plain "5.00 km" looks like the distance to something
+
+    private static readonly ConditionalWeakTable<TextBlock, IDisposable> Limits = new();
+    private static bool _installed;
+
+    private static void Install()
+    {
+        if (_installed)
+            return;
+        _installed = true;
+        // The list reuses its text blocks, so this follows what each one is showing. Column 1 is the distance.
+        StyledElement.DataContextProperty.Changed.AddClassHandler<TextBlock>((text, e) =>
+        {
+            bool row = IsRow(e.NewValue as GPSMarkerViewModel);
+            if (row || Limits.TryGetValue(text, out _))
+                Hooks.Rows.Run(() => ShowLimit(text, row && Grid.GetColumn(text) == 1));
+        });
+    }
+
+    /// <summary>Laid over the game's own text, which comes back when this is taken off.</summary>
+    public static void ShowLimit(TextBlock text, bool show)
+    {
+        if (Limits.TryGetValue(text, out var shown))
+        {
+            if (show)
+                return;
+            Limits.Remove(text);
+            shown.Dispose();
+        }
+        else if (show && text.SetValue(TextBlock.TextProperty, $"over {FarMarkers.MaxDistance / 1000:0.#} km", BindingPriority.Animation) is { } over)
+            Limits.Add(text, over);
     }
 }

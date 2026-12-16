@@ -4,7 +4,7 @@ Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in contro
 
 - **Mission and contract markers** can be hidden without cancelling the mission.
 - **Points of Interest**: the game's encounters you come across are kept in the list, in purple. Mark them **Visited** when you are done there, and put them back any time.
-- **Distant blocks**: block markers (blocks with "Show On HUD" switched on) more than 5 km away stay off your screen until you want them.
+- **Distant Blocks**: block markers (blocks with "Show On HUD" switched on) more than 5 km away stay off your screen until you want them.
 - **Ore** your detectors find becomes a marker that stays, in a list sorted by type and distance. Mark them **Mined out** when they are empty, and put them back any time.
 
 ## Before you run it
@@ -45,7 +45,9 @@ group and press the show/hide button, the same one you use for your own GPS poin
 - Points of Interest and Ore headers show how many places there are, how far the nearest one is, and "hidden" when they
   are all off the HUD.
 - You can rename these places and copy their coordinates, like your own GPS points.
-- Colours on the HUD: missions orange, encounters purple, blocks dark blue, antennas green, ore light blue.
+- Colours on the HUD: missions orange, encounters purple, blocks dark blue, antennas green, ore light blue. Distant
+  blocks have lighter text, because dark blue is hard to read.
+- Headers in the list have matching colours: Contracts orange, Points of Interest purple, Personal blue, Ore teal.
 
 ### System: mission and contract markers
 
@@ -64,11 +66,11 @@ group and press the show/hide button, the same one you use for your own GPS poin
 - Mark them **Visited** when you are done there: they are struck through and leave the HUD. **Put back** undoes it.
 - Encounter ships on the move turn purple too, but are not listed, because the place would be wrong a moment later.
 
-### System: Distant blocks
+### System: Distant Blocks
 
 - A block marker is the dark blue marker a block puts on the HUD when its "Show On HUD" setting is switched on.
   It shows where that block is. Functional blocks have this setting listed in the control panel.
-- The **Distant blocks** row shows or hides all block markers more than 5 km away.
+- The **Distant Blocks** row ("over 5 km") shows or hides all block markers more than 5 km away.
 - Distant ones start hidden. Nearby ones always show.
 
 ### Personal
@@ -89,11 +91,11 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 - Points of interest and ore are kept per world in the `ore-sites` folder next to the DLL, not in the save. In a brand-new
   world they are kept from your first save on.
-- The Distant blocks choice and the minimized headers are in `settings.json`, also next to the DLL.
+- The Distant Blocks choice and the minimized headers are in `settings.json`, also next to the DLL.
 - Keep both when you update the plugin.
 - Only your own screen changes: block settings and other players are not affected.
 
-## Why Distant blocks are here
+## Why Distant Blocks are here
 
 Any functional block can be given a HUD marker with its "Show On HUD" setting. In the plain game that has two problems:
 
@@ -104,7 +106,7 @@ Any functional block can be given a HUD marker with its "Show On HUD" setting. I
   owns the block. On a server, other people's markers could end up on your HUD, and yours on theirs. This comes from
   reading the code of 4.1.1.97; it has not been tested in multiplayer.
 
-The **Distant blocks** row deals with the first problem: block markers more than 5 km away stay off your HUD until you want
+The **Distant Blocks** row deals with the first problem: block markers more than 5 km away stay off your HUD until you want
 them. It only hides them on your screen. The block's own setting is never changed, so nothing is switched off for
 you or anyone else, and without the plugin the markers are back.
 

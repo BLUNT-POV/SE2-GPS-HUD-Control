@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!, FarText = null!, Colors = null!;
 
     public static void Declare()
     {
@@ -100,6 +100,15 @@ internal static class Hooks
         {
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "UpdateTreeItems", typeof(ListLayout), nameof(ListLayout.TreePostfix));
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerComparer", "Compare", typeof(ListLayout), nameof(ListLayout.ComparePostfix));
+        });
+
+        FarText = Feature.Define("Distant block text in a lighter blue", f =>
+            f.Postfix(typeof(GPSMarker), "get_Color", typeof(FarMarkers), nameof(FarMarkers.ColorPostfix)), Far);
+
+        Colors = Feature.Define("GPS list headers in the color of their icons", f =>
+        {
+            f.NeedType("Keen.Game2.Client.UI.MapScreen.GPSItemEntry");
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "UpdateTreeItems", typeof(HeaderColors), nameof(HeaderColors.TreePostfix));
         });
     }
 

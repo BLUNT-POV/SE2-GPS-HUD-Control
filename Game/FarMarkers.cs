@@ -16,6 +16,7 @@ namespace SE2GPSControl.Game;
 internal static class FarMarkers
 {
     public const double MaxDistance = 5000;   // metres
+    public static readonly ColorSRGB Light = new(140, 185, 235);   // the game's own is 56, 85, 127
 
     /// <summary>The game's private marker class for blocks shown on the HUD. Set by Hooks.</summary>
     public static Type? BlockMarker;
@@ -59,11 +60,21 @@ internal static class FarMarkers
             return;
         if (__instance.GetType() != BlockMarker)
             return;
-        bool far = (__instance.Position - _anchor).LengthSquared() > MaxDistance * MaxDistance;
+        bool far = IsFar(__instance);
         if (far) _seen.FarBlocks++; else _seen.NearBlocks++;
         if (far && FarSettings.HideBlocks)
             __result = true;
     }
+
+    /// <summary>Postfix on GPSMarker.Color (getter): the game's dark blue is hard to read over its black shadow.
+    /// Text and arrow only, the icon is a picture.</summary>
+    public static void ColorPostfix(GPSMarker __instance, ref ColorSRGB __result)
+    {
+        if (_ready && __instance.GetType() == BlockMarker && IsFar(__instance))
+            __result = Light;
+    }
+
+    private static bool IsFar(GPSMarker marker) => (marker.Position - _anchor).LengthSquared() > MaxDistance * MaxDistance;
 
     private static string State(bool hidden) => hidden ? "hidden" : "shown";
 }

@@ -136,6 +136,8 @@ internal static class OreRows
 
     /// <summary>Whether this header is Points of Interest (ListLayout puts it after Contracts).</summary>
     public static bool IsPoi(object? header) => header is Group { Kind: PoiName };
+    /// <summary>The Ore header or one of the ore types under it.</summary>
+    public static bool IsOre(object? header) => header is Category || (header is Group && !IsPoi(header));
 
     private static GPSMarkerViewModel RowOf(GPSViewModel view, Screen screen, Entity player, SiteMarker site)
     {
