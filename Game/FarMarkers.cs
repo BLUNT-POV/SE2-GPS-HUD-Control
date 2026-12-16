@@ -1,6 +1,5 @@
 using Keen.Game2.Client.GameSystems.PlayerControl;
 using Keen.Game2.Client.GameSystems.GPS;
-using Keen.Game2.Simulation.GameSystems.Antennas;
 using Keen.Game2.Simulation.GameSystems.GPS;
 using Keen.VRage.Library.Mathematics;
 using SE2Core;
@@ -8,11 +7,11 @@ using SE2Core;
 namespace SE2GPSControl.Game;
 
 /// <summary>
-/// Keeps far-away block markers (blocks with "show on HUD" on) and antenna markers off the HUD, each with
-/// its own switch (FarSettings, set from the GPS screen: FarRows). The game has no distance limit for
+/// Keeps far-away block markers (blocks with "show on HUD" on) off the HUD, with
+/// a switch (FarSettings, set from the GPS screen: FarRows). The game has no distance limit for
 /// blocks, so a build on the other side of the planet still shows up.
 /// Only this player's HUD drawing changes: the blocks' settings and the map are untouched. Own GPS points,
-/// fast travel and backpack markers are not affected. Ore has its own rule without a distance: OreSites.
+/// antenna, fast travel and backpack markers are not affected. Ore and encounters have no distance rule: OreSites.
 /// </summary>
 internal static class FarMarkers
 {
@@ -25,7 +24,7 @@ internal static class FarMarkers
     private static object? _renderer;
     private static Vector3D _anchor;
     [ThreadStatic] private static bool _ready;   // this thread is drawing the HUD and _anchor is current
-    private static (int FarBlocks, int NearBlocks, int FarAntennas, int NearAntennas) _seen, _loggedSeen;
+    private static (int FarBlocks, int NearBlocks) _seen, _loggedSeen;
     private static long _loggedAt;
 
     /// <summary>Prefix on GPSMarkerRenderSessionComponent.DrawHUDMarkers.</summary>
@@ -41,8 +40,7 @@ internal static class FarMarkers
         {   // everything the game wanted to draw, shown or not, so the log can tell "hidden" from "not there"
             _loggedSeen = _seen;
             _loggedAt = Environment.TickCount64;
-            Log.Write($"Markers the game has: blocks {_seen.FarBlocks} far ({State(FarSettings.HideBlocks)}) + {_seen.NearBlocks} near, "
-                + $"antennas {_seen.FarAntennas} far ({State(FarSettings.HideAntennas)}) + {_seen.NearAntennas} near.");
+            Log.Write($"Markers the game has: blocks {_seen.FarBlocks} far ({State(FarSettings.HideBlocks)}) + {_seen.NearBlocks} near.");
         }
         _seen = default;
         if (____playerControllerComponent == null)
@@ -59,13 +57,11 @@ internal static class FarMarkers
     {
         if (!_ready || __result)
             return;
-        bool block = __instance.GetType() == BlockMarker;
-        if (!block && __instance is not AntennaMarkersSessionComponent.AntennaHUDMarker)
+        if (__instance.GetType() != BlockMarker)
             return;
         bool far = (__instance.Position - _anchor).LengthSquared() > MaxDistance * MaxDistance;
-        if (block) { if (far) _seen.FarBlocks++; else _seen.NearBlocks++; }
-        else { if (far) _seen.FarAntennas++; else _seen.NearAntennas++; }
-        if (far && (block ? FarSettings.HideBlocks : FarSettings.HideAntennas))
+        if (far) _seen.FarBlocks++; else _seen.NearBlocks++;
+        if (far && FarSettings.HideBlocks)
             __result = true;
     }
 

@@ -15,10 +15,12 @@ internal sealed class OreFile
         public double[] Position { get; set; } = [];
         public Guid Material { get; set; }
         public bool Hidden { get; set; }
-        public bool MinedOut { get; set; }
+        public bool MinedOut { get; set; }                       // for a point of interest: visited
+        public bool Poi { get; set; }
     }
 
     public bool ShowNew { get; set; } = true;                         // the Ore header's last show/hide
+    public bool ShowNewPoi { get; set; } = true;                      // the same for Points of Interest
     public Dictionary<string, bool> ShowNewOf { get; set; } = new();  // an ore type's own last show/hide
     public List<Site> Sites { get; set; } = [];
 

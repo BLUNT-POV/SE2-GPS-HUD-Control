@@ -17,7 +17,7 @@ namespace SE2GPSControl.Game;
 /// Remembers every ore deposit the player's detectors find, per world, and puts it on the HUD.
 ///
 /// The game's own ore markers exist only while a detector reaches the deposit. So each one is copied once into
-/// an OreMarker that stays, and the game's own are kept off the HUD, or every deposit in range would show twice.
+/// an SiteMarker that stays, and the game's own are kept off the HUD, or every deposit in range would show twice.
 /// To draw ours with the game's code (stacks, distances, the H key), they sit in an extra entry of the list of
 /// ore detectors the HUD loops over.
 ///
@@ -27,17 +27,18 @@ namespace SE2GPSControl.Game;
 internal static class OreSites
 {
     private const double SameSite = 30;       // metres
+    private const double SamePoi = 150;       // metres, for antennas of one name: a site can have several
     private const int MaxFindLines = 300;     // per world, so a long drive can't flood the log
 
-    private static volatile OreMarker[] _sites = [];
+    private static volatile SiteMarker[] _sites = [];
     private static volatile bool _dirty;
     private static readonly object DefaultsLock = new();
-    private static bool _showNew = true;
+    private static bool _showNew = true, _showNewPoi = true;
     private static Dictionary<string, bool> _showNewOf = new();
 
     // Touched only inside the HUD draw, which never overlaps itself.
     private static GPSMarkerRenderSessionComponent? _renderer;
-    private static OreDetectorLocalHUDComponent? _holder;      // the extra "detector" that carries our markers
+    private static OreDetectorLocalHUDComponent? _holder, _poiHolder;   // extra "detectors" that carry our markers; two, so ore and encounters stack apart
     private static GPSMarkerTypeDefinition? _oreType;
     private static OreDetectorHUDConfiguration? _look;
     private static readonly HashSet<string> Seen = new();      // the game's marker ids already dealt with
@@ -52,7 +53,7 @@ internal static class OreSites
     private static string _unsavedFolder = "";
     private static long _startedAt;
 
-    public static OreMarker[] All => _sites;
+    public static SiteMarker[] All => _sites;
 
     // ---- HUD
 
@@ -66,7 +67,7 @@ internal static class OreSites
         {
             _readAt = Environment.TickCount64;
             FollowWorld();
-            if (____oreDetectors.Add(_holder!))
+            if (____oreDetectors.Add(_holder!) | ____oreDetectors.Add(_poiHolder!))
                 Log.Write("Ore sites: connected to the HUD.");
             if (____playerControllerComponent != null)
                 Read(____oreDetectors, GPSMarkerHelpers.GetAnchorPosition(____playerControllerComponent));
@@ -80,7 +81,7 @@ internal static class OreSites
     /// <summary>Postfix on GPSMarker.Hidden (getter): while the HUD is drawn, the game's own ore markers read as hidden.</summary>
     public static void HiddenPostfix(GPSMarker __instance, ref bool __result)
     {
-        if (_drawing && !__result && _oreType != null && ReferenceEquals(__instance.GPSMarkerType, _oreType) && __instance is not OreMarker)
+        if (_drawing && !__result && _oreType != null && ReferenceEquals(__instance.GPSMarkerType, _oreType) && __instance is not SiteMarker)
             __result = true;
     }
 
@@ -89,6 +90,7 @@ internal static class OreSites
         SaveIfChanged(wait: true);
         _renderer = renderer;
         _holder = new OreDetectorLocalHUDComponent();
+        _poiHolder = new OreDetectorLocalHUDComponent();
         _look = Singleton<DefinitionManager>.Instance.GetConfiguration<OreDetectorHUDConfiguration>();
         _oreType = _look?.OreDepositGPSType;
         _world = "";
@@ -97,7 +99,7 @@ internal static class OreSites
         _startedAt = Environment.TickCount64;
         lock (DefaultsLock)
         {
-            _showNew = true;
+            _showNew = _showNewPoi = true;
             _showNewOf = new();
         }
         Seen.Clear();
@@ -144,18 +146,19 @@ internal static class OreSites
             lock (DefaultsLock)
             {
                 _showNew = file.ShowNew;
+                _showNewPoi = file.ShowNewPoi;
                 _showNewOf = file.ShowNewOf ?? new();
             }
             foreach (var s in file.Sites)
             {
                 var site = FromFile(s);
-                if (!foundBefore || Find(site.Kind, site.Found) == null)
+                if (!foundBefore || (site.Poi ? FindPoi(site.Kind, site.Found) : Find(site.Kind, site.Found)) == null)
                     Add(site);
             }
         }
         _world = key;
         _dirty = foundBefore || !load;   // a first save or "save as" writes at once, replacing what an older world of that name left
-        Log.Write($"Ore sites: world '{key}', {(load ? $"{file?.Sites.Count ?? 0} sites loaded, {_sites.Count(s => s.MinedOut)} of them mined out" : $"{_sites.Length} sites taken along")}.");
+        Log.Write($"Ore sites: world '{key}', {(load ? $"{file?.Sites.Count ?? 0} sites loaded, {_sites.Count(s => s.Done)} of them mined out or visited" : $"{_sites.Length} sites taken along")}.");
     }
 
     // ---- finding
@@ -166,14 +169,14 @@ internal static class OreSites
             return;
         foreach (var detector in detectors)
         {
-            if (ReferenceEquals(detector, _holder))
+            if (ReferenceEquals(detector, _holder) || ReferenceEquals(detector, _poiHolder))
                 continue;
             foreach (var marker in detector.Markers)
             {
                 if (!Seen.Add(marker.Identifier ?? $"{marker.Name}@{marker.Position}") || Find(marker.Name, marker.Position) != null)
                     continue;
-                var site = new OreMarker(_oreType, marker.Name, marker.Name, marker.Position, marker.Position, marker.Icon, marker.Color,
-                    MaterialOf(marker), hidden: !ShowsNew(marker.Name), minedOut: false);
+                var site = new SiteMarker(_oreType, marker.Name, marker.Name, marker.Position, marker.Position, marker.Icon, marker.Color,
+                    MaterialOf(marker), hidden: !ShowsNew(marker.Name), done: false);
                 Add(site);
                 _dirty = true;
                 if (_findLines++ < MaxFindLines)
@@ -183,19 +186,19 @@ internal static class OreSites
     }
 
     /// <summary>The site this marker belongs to. Mined-out ones count, so leftover traces don't bring a site back.</summary>
-    private static OreMarker? Find(string kind, Vector3D position)
+    private static SiteMarker? Find(string kind, Vector3D position)
     {
         foreach (var site in _sites)
-            if (site.Kind == kind && (site.Found - position).LengthSquared() <= SameSite * SameSite)
+            if (!site.Poi && site.Kind == kind && (site.Found - position).LengthSquared() <= SameSite * SameSite)
                 return site;
         return null;
     }
 
-    private static void Add(OreMarker site)
+    private static void Add(SiteMarker site)
     {
         site.PropertyChanged += (_, _) => _dirty = true;   // shown, hidden, renamed or moved in the GPS list
         _sites = [.. _sites, site];
-        _holder!.Markers.Add(site);
+        (site.Poi ? _poiHolder! : _holder!).Markers.Add(site);
     }
 
     private static Guid MaterialOf(GPSMarker marker)
@@ -206,13 +209,43 @@ internal static class OreSites
         return Guid.Empty;
     }
 
-    private static OreMarker FromFile(OreFile.Site s)
+    private static SiteMarker FromFile(OreFile.Site s)
     {
+        var found = new Vector3D(s.Found[0], s.Found[1], s.Found[2]);
+        var position = new Vector3D(s.Position[0], s.Position[1], s.Position[2]);
+        var definitions = Singleton<DefinitionManager>.Instance;
+        var plain = definitions.GetConfiguration<GPSMarkersConfiguration>();
+        if (s.Poi)
+            return new SiteMarker(_oreType!, s.Kind, s.Name, found, position,
+                definitions.TryGetDefinition<HUDMarkerDefinition>(s.Material, out var hud) ? Encounters.IconFor(hud.Icon) : plain.DefaultIcon,
+                Encounters.Purple, s.Material, s.Hidden, s.MinedOut, poi: true);
         var look = _look!.VoxelMaterialMarkers.FirstOrDefault(i => i.VoxelMaterial != null && i.VoxelMaterial.Guid == s.Material);
-        var plain = Singleton<DefinitionManager>.Instance.GetConfiguration<GPSMarkersConfiguration>();
-        return new OreMarker(_oreType!, s.Kind, s.Name, new Vector3D(s.Found[0], s.Found[1], s.Found[2]),
-            new Vector3D(s.Position[0], s.Position[1], s.Position[2]),
+        return new SiteMarker(_oreType!, s.Kind, s.Name, found, position,
             look?.Icon ?? plain.DefaultIcon, look?.Color ?? plain.DefaultColor, s.Material, s.Hidden, s.MinedOut);
+    }
+
+    // ---- points of interest (found by Encounters, on the HUD thread too)
+
+    /// <summary>The remembered encounter this antenna belongs to: the same name nearby, or anything at that very spot.</summary>
+    public static SiteMarker? FindPoi(string name, Vector3D position)
+    {
+        foreach (var site in _sites)
+            if (site.Poi && (site.Found - position).Length() <= (site.Kind == name ? SamePoi : SameSite))
+                return site;
+        return null;
+    }
+
+    public static SiteMarker? AddPoi(GPSMarker antenna, Guid look, ColorSRGB color, double away)
+    {
+        if (_oreType == null || !_known)   // not before this world's own list is loaded
+            return null;
+        string name = string.IsNullOrWhiteSpace(antenna.Name) ? "Unknown signal" : antenna.Name;
+        var site = new SiteMarker(_oreType, name, name, antenna.Position, antenna.Position, Encounters.IconFor(antenna.Icon), color, look,
+            hidden: !ShowsNewPoi, done: false, poi: true);
+        Add(site);
+        _dirty = true;
+        Log.Write($"Point of interest found: '{site.Kind}', {away:0} m away, {(site.Hidden ? "hidden" : "shown")}.");
+        return site;
     }
 
     // ---- what the GPS list changes
@@ -240,10 +273,17 @@ internal static class OreSites
         _dirty = true;
     }
 
-    public static void SetMinedOut(OreMarker site, bool minedOut)
+    /// <summary>Whether a new point of interest starts on the HUD: as the group was last switched.</summary>
+    public static bool ShowsNewPoi
     {
-        site.MinedOut = minedOut;
-        site.Hidden = minedOut || !ShowsNew(site.Kind);
+        get { lock (DefaultsLock) return _showNewPoi; }
+        set { lock (DefaultsLock) _showNewPoi = value; _dirty = true; }
+    }
+
+    public static void SetDone(SiteMarker site, bool done)
+    {
+        site.Done = done;
+        site.Hidden = done || !(site.Poi ? ShowsNewPoi : ShowsNew(site.Kind));
         site.ShowOnMap = !site.Hidden;
         _dirty = true;
     }
@@ -261,11 +301,11 @@ internal static class OreSites
         _dirty = false;
         OreFile file;
         lock (DefaultsLock)
-            file = new OreFile { ShowNew = _showNew, ShowNewOf = new(_showNewOf) };
+            file = new OreFile { ShowNew = _showNew, ShowNewPoi = _showNewPoi, ShowNewOf = new(_showNewOf) };
         foreach (var s in _sites)
             file.Sites.Add(new OreFile.Site
             {
-                Kind = s.Kind, Name = s.Name, Material = s.Material, Hidden = s.Hidden, MinedOut = s.MinedOut,
+                Kind = s.Kind, Name = s.Name, Material = s.Look, Hidden = s.Hidden, Poi = s.Poi, MinedOut = s.Done,
                 Found = [s.Found.X, s.Found.Y, s.Found.Z], Position = [s.Position.X, s.Position.Y, s.Position.Z],
             });
         if (wait) file.Save(world);

@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Layout = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!;
 
     public static void Declare()
     {
@@ -47,7 +47,7 @@ internal static class Hooks
             f.NeedType("Keen.Game2.Client.UI.Shared.Mission.ColonizationNotification.ColonizationNotificationView");
         }, Main);
 
-        Far = Feature.Define("Hide block and antenna markers over 5 km away", f =>
+        Far = Feature.Define("Hide block markers over 5 km away", f =>
         {
             const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
             FarMarkers.BlockMarker = f.NeedType("Keen.Game2.Client.GameSystems.GPS.BlockMarkersClientSessionComponent+BlockHUDMarker");
@@ -56,7 +56,7 @@ internal static class Hooks
             f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(FarMarkers), nameof(FarMarkers.HiddenPostfix));
         });
 
-        Rows = Feature.Define("Distant blocks and antennas rows in the GPS list", f =>
+        Rows = Feature.Define("Distant blocks row in the GPS list", f =>
         {
             const string screen = "Keen.Game2.Client.UI.MapScreen.GPSViewModel", row = "Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel";
             f.Postfix(screen, "UpdateTreeItems", typeof(FarRows), nameof(FarRows.TreePostfix));
@@ -66,7 +66,7 @@ internal static class Hooks
         }, Far);
 
         // One feature: the game's own ore markers are only kept off the HUD while ours are there instead.
-        Ore = Feature.Define("Found ore remembered, in its own group in the GPS list", f =>
+        Ore = Feature.Define("Found ore and points of interest in the GPS list", f =>
         {
             const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
             const string screen = "Keen.Game2.Client.UI.MapScreen.GPSViewModel";
@@ -78,9 +78,23 @@ internal static class Hooks
             f.Postfix(screen, "UpdateTreeItems", typeof(OreRows), nameof(OreRows.TreePostfix));
             f.Postfix(screen, "ToggleVisibility", typeof(OreRows), nameof(OreRows.TogglePostfix));
             f.Prefix(screen, "DeleteMarker", typeof(OreRows), nameof(OreRows.DeletePrefix));
+            f.Postfix(screen, "set_SelectedMarker", typeof(OreRows), nameof(OreRows.SelectPostfix));
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel", "get_IsReadOnly", typeof(OreRows), nameof(OreRows.ReadOnlyPostfix));
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerComparer", "Compare", typeof(OreRows), nameof(OreRows.ComparePostfix));
         }, Row);
+
+        Poi = Feature.Define("Encounters remembered as points of interest, in purple", f =>
+        {
+            const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
+            const string antennas = "Keen.Game2.Simulation.GameSystems.Antennas.AntennaMarkersSessionComponent";
+            Encounters.ServerMarkers = f.NeedField(antennas, "_markers");
+            Encounters.AntennaToMarker = f.NeedProperty(antennas + "+AntennaMarkersServer", "AntennaToMarker");
+            f.Prefix(renderer, "DrawHUDMarkers", typeof(Encounters), nameof(Encounters.DrawPrefix));
+            f.Postfix(renderer, "DrawHUDMarkers", typeof(Encounters), nameof(Encounters.DrawPostfix));
+            f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(Encounters), nameof(Encounters.HiddenPostfix));
+            f.Postfix(typeof(GPSMarker), "get_Color", typeof(Encounters), nameof(Encounters.ColorPostfix));
+            f.Postfix(typeof(GPSMarker), "get_Icon", typeof(Encounters), nameof(Encounters.IconPostfix));
+        }, Ore);
 
         Layout = Feature.Define("GPS list: System on top, minimized headers remembered", f =>
         {
@@ -93,6 +107,7 @@ internal static class Hooks
     public static void Tick()
     {
         MissionText.Tick();
-        Ore?.Run(OreSites.Tick);
+        Poi.Run(Encounters.Tick);
+        Ore.Run(OreSites.Tick);
     }
 }

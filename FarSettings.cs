@@ -10,7 +10,6 @@ internal static class FarSettings
     private sealed class Data
     {
         public bool HideBlocks { get; set; } = true;
-        public bool HideAntennas { get; set; }
         public SortedSet<string> Minimized { get; set; } = [];
     }
 
@@ -21,7 +20,6 @@ internal static class FarSettings
         Path.Combine(Path.GetDirectoryName(typeof(FarSettings).Assembly.Location) ?? AppContext.BaseDirectory, "settings.json");
 
     public static bool HideBlocks { get => Current.HideBlocks; set => SetHidden(() => Current.HideBlocks = value); }
-    public static bool HideAntennas { get => Current.HideAntennas; set => SetHidden(() => Current.HideAntennas = value); }
 
     public static bool IsMinimized(string header)
     {
@@ -61,7 +59,7 @@ internal static class FarSettings
         lock (Lock)
         {
             change();
-            Log.Write($"Far markers hidden: blocks {Current.HideBlocks}, antennas {Current.HideAntennas}.");
+            Log.Write($"Far markers hidden: blocks {Current.HideBlocks}.");
             Save();
         }
     }

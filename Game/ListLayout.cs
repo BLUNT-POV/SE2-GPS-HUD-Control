@@ -32,6 +32,8 @@ internal static class ListLayout
         if (x is GPSTreeCategoryViewModel a and not GPSSystemGroupViewModel
             && y is GPSTreeCategoryViewModel b and not GPSSystemGroupViewModel && !ReferenceEquals(a, b))
             __result = Place(a).CompareTo(Place(b));
+        else if (OreRows.IsPoi(x) != OreRows.IsPoi(y) && x is GPSTreeCategoryViewModel h && y is GPSTreeCategoryViewModel k)
+            __result = OreRows.IsPoi(x) ? (k.FixedOrder <= 1 ? 1 : -1) : (h.FixedOrder <= 1 ? -1 : 1);   // backpack 0, contracts 1, fast travel 2
     }
 
     // The game's own order is Personal 0, System 1. Ore is made with 2.
