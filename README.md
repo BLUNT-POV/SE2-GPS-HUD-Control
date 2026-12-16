@@ -23,11 +23,12 @@ in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it on
   Launch Options, and add `-plugins:"C:\Games\GPSControl\SE2GPSControl.dll"` (if you used your own plugins folder,
   put its path there instead).
 
-In game: load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
-System > Contracts and press the same show/hide button you use for your own GPS points.
 **Using more than one plugin from Steam?** Put them all in one `-plugins:` entry with a `;` between them.
 With two separate entries, only the first plugin starts.
 `-plugins:"C:\Games\GPSControl\SE2GPSControl.dll;C:\Games\OtherPlugin\OtherPlugin.dll"`
+
+In game: load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
+System > Contracts and press the same show/hide button you use for your own GPS points.
 
 ## What it does
 
