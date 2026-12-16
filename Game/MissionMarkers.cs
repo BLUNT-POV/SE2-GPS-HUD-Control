@@ -111,7 +111,7 @@ internal static class MissionMarkers
     /// <summary>Postfix on GPSViewModel.CanEditMarker (getter): mission markers still can't be edited or deleted.</summary>
     public static void CanEditPostfix(GPSViewModel __instance, ref bool __result)
     {
-        if (__result && __instance.SelectedMarker is { } row && !row.GPSMarker.GPSMarkerType.Editable)
+        if (__result && __instance.SelectedMarker is { } row && !row.GPSMarker.GPSMarkerType.Editable && row.GPSMarker is not OreMarker)
             __result = false;
     }
     private static bool IsMissionMarker(GPSMarker marker)

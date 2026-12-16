@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Layout = null!;
 
     public static void Declare()
     {
@@ -47,7 +47,7 @@ internal static class Hooks
             f.NeedType("Keen.Game2.Client.UI.Shared.Mission.ColonizationNotification.ColonizationNotificationView");
         }, Main);
 
-        Far = Feature.Define("Hide ore, block and antenna markers over 5 km away", f =>
+        Far = Feature.Define("Hide block and antenna markers over 5 km away", f =>
         {
             const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
             FarMarkers.BlockMarker = f.NeedType("Keen.Game2.Client.GameSystems.GPS.BlockMarkersClientSessionComponent+BlockHUDMarker");
@@ -56,7 +56,7 @@ internal static class Hooks
             f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(FarMarkers), nameof(FarMarkers.HiddenPostfix));
         });
 
-        Rows = Feature.Define("Distant ore, blocks and antennas rows in the GPS list", f =>
+        Rows = Feature.Define("Distant blocks and antennas rows in the GPS list", f =>
         {
             const string screen = "Keen.Game2.Client.UI.MapScreen.GPSViewModel", row = "Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel";
             f.Postfix(screen, "UpdateTreeItems", typeof(FarRows), nameof(FarRows.TreePostfix));
@@ -64,8 +64,35 @@ internal static class Hooks
             f.Postfix(row, "get_IsReadOnly", typeof(FarRows), nameof(FarRows.ReadOnlyPostfix));
             f.Postfix(row, "get_Distance", typeof(FarRows), nameof(FarRows.DistancePostfix));
         }, Far);
+
+        // One feature: the game's own ore markers are only kept off the HUD while ours are there instead.
+        Ore = Feature.Define("Found ore remembered, in its own group in the GPS list", f =>
+        {
+            const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
+            const string screen = "Keen.Game2.Client.UI.MapScreen.GPSViewModel";
+            OreRows.DisplayName = f.NeedField("Keen.Game2.Client.UI.MapScreen.GPSTreeCategoryViewModel", "<DisplayName>k__BackingField");
+            OreSites.LastContainer = f.NeedField("Keen.Game2.Simulation.RuntimeSystems.Saves.GameSaveInfoSessionComponent", "_lastContainer");
+            f.Prefix(renderer, "DrawHUDMarkers", typeof(OreSites), nameof(OreSites.DrawPrefix));
+            f.Postfix(renderer, "DrawHUDMarkers", typeof(OreSites), nameof(OreSites.DrawPostfix));
+            f.Postfix(typeof(GPSMarker), "get_Hidden", typeof(OreSites), nameof(OreSites.HiddenPostfix));
+            f.Postfix(screen, "UpdateTreeItems", typeof(OreRows), nameof(OreRows.TreePostfix));
+            f.Postfix(screen, "ToggleVisibility", typeof(OreRows), nameof(OreRows.TogglePostfix));
+            f.Prefix(screen, "DeleteMarker", typeof(OreRows), nameof(OreRows.DeletePrefix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerViewModel", "get_IsReadOnly", typeof(OreRows), nameof(OreRows.ReadOnlyPostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerComparer", "Compare", typeof(OreRows), nameof(OreRows.ComparePostfix));
+        }, Row);
+
+        Layout = Feature.Define("GPS list: System on top, minimized headers remembered", f =>
+        {
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "UpdateTreeItems", typeof(ListLayout), nameof(ListLayout.TreePostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerComparer", "Compare", typeof(ListLayout), nameof(ListLayout.ComparePostfix));
+        });
     }
 
     /// <summary>Engine thread, 1 Hz (called by the plugin's pump).</summary>
-    public static void Tick() => MissionText.Tick();
+    public static void Tick()
+    {
+        MissionText.Tick();
+        Ore?.Run(OreSites.Tick);
+    }
 }

@@ -13,7 +13,7 @@ using SE2Core;
 namespace SE2GPSControl.Game;
 
 /// <summary>
-/// Three rows under System in the GPS screen: Distant antennas, Distant blocks, Distant ore. They are
+/// Two rows under System in the GPS screen: Distant antennas and Distant blocks (ore has its own group: OreRows). They are
 /// switches that look like markers, so the screen's own show/hide button, sound and bright/dim colours
 /// work on them. Their markers exist only inside this screen: they are never added to the game's marker
 /// lists, so they can't appear on the HUD or map and are never saved.
@@ -36,12 +36,11 @@ internal static class FarRows
             Log.Write("GPS screen rows: ore marker type NOT FOUND, no rows added.");
             return [];
         }
-        Log.Write("GPS screen opened: distant ore, blocks and antennas rows added.");
+        Log.Write("GPS screen opened: distant blocks and antennas rows added.");
         return
         [
             Row("Distant antennas", FarSettings.HideAntennas, v => FarSettings.HideAntennas = v),
             Row("Distant blocks", FarSettings.HideBlocks, v => FarSettings.HideBlocks = v),
-            Row("Distant ore", FarSettings.HideOre, v => FarSettings.HideOre = v),
         ];
 
         GPSMarkerViewModel Row(string name, bool hidden, Action<bool> set)
