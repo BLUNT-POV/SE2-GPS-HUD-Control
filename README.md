@@ -13,19 +13,19 @@ save you care about first.
 
 ## Try it
 
-Unzip into `C:\Games\GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
+Unzip into `C:\Games\SE2GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
 in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it one of two ways:
 
 - **Option 1: double-click `launch.cmd`** in that folder. It finds Space Engineers 2 through Steam and
   starts it with the plugin. If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"`
   once in PowerShell.
 - **Option 2: start from Steam.** Right-click Space Engineers 2 in your Steam Library > Properties >
-  Launch Options, and add `-plugins:"C:\Games\GPSControl\SE2GPSControl.dll"` (if you used your own plugins folder,
+  Launch Options, and add `-plugins:"C:\Games\SE2GPSControl\SE2GPSControl.dll"` (if you used your own plugins folder,
   put its path there instead).
 
 **Using more than one plugin from Steam?** Put them all in one `-plugins:` entry with a `;` between them.
 With two separate entries, only the first plugin starts.
-`-plugins:"C:\Games\GPSControl\SE2GPSControl.dll;C:\Games\OtherPlugin\OtherPlugin.dll"`
+`-plugins:"C:\Games\SE2GPSControl\SE2GPSControl.dll;C:\Games\OtherPlugin\OtherPlugin.dll"`
 
 In game: load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
 System > Contracts and press the same show/hide button you use for your own GPS points.
