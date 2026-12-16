@@ -19,8 +19,15 @@ save you care about first.
 3. Load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
    System > Contracts and press the same show/hide button you use for your own GPS points.
 
-Prefer starting from Steam? Add this to the game's Launch Options instead:
-`-plugins:"C:\full\path\to\SE2GPSControl.dll"`
+Prefer starting from Steam? Add one line to the game's Launch Options (Steam > Space Engineers 2 > Properties).
+Swap the part in [brackets] for your own location:
+
+- **Unzipped download:** `-plugins:"[folder you unzipped to]\SE2GPSControl.dll"`
+- **Built from source:** `-plugins:"[install drive location]\SE2GPSControl\bin\Deploy\SE2GPSControl.dll"`
+
+Example: `-plugins:"H:\SE2-Prototype\SE2GPSControl\bin\Deploy\SE2GPSControl.dll"`
+
+Keep `0Harmony.dll` in the same folder as `SE2GPSControl.dll`; the plugin needs both.
 
 ## What it does
 
