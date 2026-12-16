@@ -1,8 +1,11 @@
 # SE2 GPS Control
 
-Control over the GPS markers on the HUD: hide Mission & Contracts GPS, find ore from a sorted list, and keep far-away block markers off the screen.
+Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in control of the GPS markers on your HUD:
 
-Space Engineers 2 prototype plugin (`SE2GPSControl.dll`). You hide mission markers from the normal GPS screen, and the mission is not cancelled.
+- **Mission and contract markers** can be hidden without cancelling the mission.
+- **Points of Interest**: the game's encounters you come across are kept in the list, in purple. Mark them **Visited** when you are done there, and put them back any time.
+- **Distant blocks**: block markers (blocks with "Show On HUD" switched on) more than 5 km away stay off your screen until you want them.
+- **Ore** your detectors find becomes a marker that stays, in a list sorted by type and distance. Mark them **Mined out** when they are empty, and put them back any time.
 
 ## Before you run it
 
@@ -17,8 +20,8 @@ Unzip into `C:\Games\SE2GPSControl`, or into your existing plugins folder if you
 in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it one of two ways:
 
 - **Option 1: double-click `launch.cmd`** in that folder. It finds Space Engineers 2 through Steam and
-  starts it with the plugin. If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"`
-  once in PowerShell.
+  starts it with the plugin. If it can't find Steam, open PowerShell in that folder and run this once:
+  `powershell -ExecutionPolicy Bypass -File .\find-game.ps1 -SteamDir "<folder containing steam.exe>"`
 - **Option 2: start from Steam.** Right-click Space Engineers 2 in your Steam Library > Properties >
   Launch Options, and add `-plugins:"C:\Games\SE2GPSControl\SE2GPSControl.dll"` (if you used your own plugins folder,
   put its path there instead).
@@ -27,61 +30,81 @@ in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it on
 With two separate entries, only the first plugin starts.
 `-plugins:"C:\Games\SE2GPSControl\SE2GPSControl.dll;C:\Games\OtherPlugin\OtherPlugin.dll"`
 
-In game: load a world with a mission marker on the HUD, open the map (M) and its GPS list, select the marker under
-System > Contracts and press the same show/hide button you use for your own GPS points.
+In game: load a world, open the map (M) and its GPS list. You should see System, Personal and Ore. Select a marker or a
+group and press the show/hide button, the same one you use for your own GPS points.
 
 ## What it does
 
-- The GPS list is ordered System, Personal, Ore. Minimize a header and it stays minimized, also after a restart.
-- A new **Ore** group in the GPS list, below Personal. When one of your detectors finds ore, the plugin makes a marker
-  for it by itself, and it stays after you drive away, quit and reload. Sites are grouped by ore type, nearest first.
-  Each header shows how many there are, how far the nearest one is, and "hidden" when they are off the HUD.
-- New finds show on the HUD straight away, at any distance. Select one site, one ore type or the whole Ore group and
-  press the show/hide button to switch them. Hide a type and new finds of it are still listed, but start hidden.
-- **Mined out:** select a site and press **Mined out**, which takes the place of the delete button. It is struck through,
-  taken off the HUD and moved to the bottom of its group, and leftover traces there will not bring it back. The button
-  then says **Put back**, to undo that. The game does not say how much ore is left, so this is always your call.
-- You can rename a site or copy its coordinates like one of your own GPS points.
-- Ore and points of interest are kept per world, in the `ore-sites` folder next to the DLL, not in the save. Keep that
-  folder when you update the plugin. The game finds ore only with a working detector: on the vehicle you are driving, or
-  at a base with "Broadcast with antenna" on and an antenna.
-- A new **Points of Interest** group under System, next to Contracts: the game's own encounters (outposts, wrecks,
-  camps). One is added by itself when you come within range of its antenna (10 km), and it stays after you leave, quit
-  and reload. The show/hide button works on one or on the whole group, and **Visited** strikes a place through and takes
-  it off the HUD; **Put back** undoes that.
-- Encounters are **purple** on the HUD. Your own antennas stay green. Encounter ships on the move turn purple too, but are
-  not added to the list, because the place would be wrong a moment later.
-- An encounter without a working antenna can't be found this way. On someone else's server the plugin can't see who owns
-  an antenna, so there they all stay green and none are added.
-- A new row under System in the GPS list: **Distant blocks** (blocks with "Show On HUD" switched on). Select it and
-  press the show/hide button to show or hide every block marker more than 5 km away. Bright means shown, dim means
-  hidden. Nearby ones always show. Distant ones start hidden.
-- All of this only changes your own screen: block settings, the map and other players are not affected. The
-  Distant blocks choice and the minimized headers are kept in `settings.json` next to the DLL.
-- The show/hide button now works on the HUD for mission and contract markers. In the plain game it only
-  hides them on the map.
-- Their rows in the list are bright when shown and dim when hidden, like your own points. In the plain game
-  they are always grey.
-- When every mission marker is hidden, the mission text box and the Colonization Progress bar at the top left
-  disappear too. Show a mission marker again and they come back.
-- The mission itself is untouched, and the marker keeps following its target.
-- If all your mission markers are hidden, the next step's marker starts hidden too. If any is showing, new
-  ones show.
-- Mission markers are not copied into your GPS list. Their setting is the game's own per-marker one.
+### The GPS list
 
-## Why Distant blocks is here
+- The order is System, Personal, Ore. Minimize a header and it stays minimized, also after a restart.
+- **Show/hide button:** works on one place, all Points of Interest, one ore type or the whole Ore group.
+  A bright row is shown on the HUD, a dim one is hidden.
+- **Visited / Mined out:** for points of interest and ore this takes the place of the delete button. The place is struck
+  through, taken off the HUD and moved to the bottom of its group. The button then says **Put back**, to undo it.
+- Points of Interest and Ore headers show how many places there are, how far the nearest one is, and "hidden" when they
+  are all off the HUD.
+- You can rename these places and copy their coordinates, like your own GPS points.
+- Colours on the HUD: missions orange, encounters purple, blocks dark blue, antennas green, ore light blue.
 
-Any block can be given a HUD marker with its "Show On HUD" setting. In the plain game that has two problems:
+### System: mission and contract markers
+
+- Find them under System > Contracts. The show/hide button now works on the HUD for them; in the plain game it only hides
+  them on the map.
+- The mission is not cancelled, and the marker keeps following its target.
+- Hide every mission marker and the mission text box and the Colonization Progress bar at the top left disappear too.
+  Show one again and they come back.
+- While all of them are hidden, the next step's marker starts hidden too. If any is showing, new ones show.
+
+### System: Points of Interest
+
+- These are the game's own encounters (outposts, wrecks, camps), listed after Contracts.
+- One is added by itself when you come within range of its antenna (10 km). It stays after you leave, even if you quit and reload.
+- Hide the whole group and new ones are still listed, but start hidden.
+- Mark them **Visited** when you are done there: they are struck through and leave the HUD. **Put back** undoes it.
+- Encounter ships on the move turn purple too, but are not listed, because the place would be wrong a moment later.
+
+### System: Distant blocks
+
+- A block marker is the dark blue marker a block puts on the HUD when its "Show On HUD" setting is switched on.
+  It shows where that block is. Functional blocks have this setting listed in the control panel.
+- The **Distant blocks** row shows or hides all block markers more than 5 km away.
+- Distant ones start hidden. Nearby ones always show.
+
+### Personal
+
+- Your own GPS points and groups. They work as in the plain game.
+
+### Ore
+
+- When one of your detectors finds ore, the plugin adds a marker by itself. It stays after you drive away, even if you quit and reload.
+- Sites are grouped by ore type, nearest first. New finds show on the HUD straight away, at any distance.
+- Hide a type and new finds of it are still listed, but start hidden.
+- Mark them **Mined out** when they are empty: they are struck through and leave the HUD. **Put back** undoes it.
+- The game does not say how much ore is left, so this is always your call. Leftover traces will not bring the site back.
+- The game finds ore only with a working detector: on the vehicle you are driving, or at a base with
+  "Broadcast with antenna" on and an antenna.
+
+### What is saved
+
+- Points of interest and ore are kept per world in the `ore-sites` folder next to the DLL, not in the save. In a brand-new
+  world they are kept from your first save on.
+- The Distant blocks choice and the minimized headers are in `settings.json`, also next to the DLL.
+- Keep both when you update the plugin.
+- Only your own screen changes: block settings and other players are not affected.
+
+## Why Distant blocks are here
+
+Any functional block can be given a HUD marker with its "Show On HUD" setting. In the plain game that has two problems:
 
 - **No distance limit.** The marker shows however far away the block is, so a base on the other side of the planet
   still puts its markers on your screen. Several together become a numbered stack, such as [2] or [3], with nothing
   to tell you they are blocks and not GPS points.
-- **No owner check.** The setting is saved on the block and sent to every player. The game code that draws these
-  markers does not check who owns the block, so on a server other people's markers could end up on your HUD, and
-  yours on theirs. You would expect them to be for the owner and their faction only. This comes from reading the
-  code of 4.1.1.97; it has not been tested in multiplayer.
+- **No owner check.** The setting is sent to every player, and the game code that draws these markers does not check who
+  owns the block. On a server, other people's markers could end up on your HUD, and yours on theirs. This comes from
+  reading the code of 4.1.1.97; it has not been tested in multiplayer.
 
-**Distant blocks** deals with the first problem: block markers more than 5 km away stay off your HUD until you want
+The **Distant blocks** row deals with the first problem: block markers more than 5 km away stay off your HUD until you want
 them. It only hides them on your screen. The block's own setting is never changed, so nothing is switched off for
 you or anyone else, and without the plugin the markers are back.
 
@@ -92,21 +115,24 @@ To remove a marker for everyone, switch off "Show On HUD" on the block itself.
 
 The plugin adds no keys. One of the game's own is worth knowing:
 
-- **H - Unstack Markers.** When the HUD shows more than 1 marker as a group, press H to unstack them all and list
-  the name and distance of each marker in every stack. Press H again to re-stack them. In this view markers show
-  only a distance, until you aim at one to see its names. A third press brings back the normal view. The game's
-  controls list calls this key "Change Marker Granularity".
+- **H - Unstack Markers**, for when the HUD shows several markers as one group:
+  - First press: unstacks them all and lists the name and distance of each marker.
+  - Second press: re-stacks them. Markers show only a distance, until you aim at one to see its names.
+  - Third press: back to the normal view.
+
+  The game's controls list calls this key "Change Marker Granularity".
 
 ## Known limits
 
 - Mission markers stay in the game's System > Contracts group; they cannot be moved into your own
   groups, edited or deleted.
-- No recolouring: the game's GPS screen has no colour control for any marker.
-- Markers for contracts waiting to start or ready to claim are rebuilt by the game on every load, so they
-  may show again after loading a world. Hide them again.
+- You can't choose marker colours yourself: the game's GPS screen has no control for it.
 - Ore sites and points of interest are not drawn on the planet map, only on the HUD and in the GPS list.
 - Two deposits of the same ore within 30 m of each other count as one site.
-- The 5 km limit for blocks is fixed. Own GPS points, antennas, fast travel and backpack markers have no distance limit.
+- An encounter without a working antenna can't be found.
+- The 5 km range for block markers is a set distance, you cannot change it. It does not apply to your own GPS points, antennas, fast travel or backpack markers.
+  The game shows an antenna only within that antenna's own range.
+- `launch.cmd` starts GPS Control only. To run it together with another plugin, use Option 2.
 - Prototype: single player only unless stated otherwise.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
 
