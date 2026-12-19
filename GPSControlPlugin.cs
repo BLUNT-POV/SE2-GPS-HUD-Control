@@ -6,7 +6,7 @@ using SE2Core;
 namespace SE2GPSControl;
 
 /// <summary>
-/// SE2 prototype: GPS Control.
+/// SE2 prototype: GPS HUD Control. The files and folders keep the older name SE2GPSControl (user 2026-12-19), so settings, found ore and launch lines stay valid.
 ///
 /// TODO: one paragraph on what the player experiences and how the prototype does it.
 ///

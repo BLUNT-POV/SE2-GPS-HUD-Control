@@ -1,13 +1,14 @@
-# SE2 GPS Control
+# SE2 GPS HUD Control
 
 **[Watch the video on YouTube](https://www.youtube.com/watch?v=BzJ5f1K_Jjg)**
 
-Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in control of the GPS markers on your HUD:
+Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in control of the GPS markers on your HUD, and of the size of the HUD itself:
 
 - **Mission and contract markers** can be hidden without cancelling the mission.
 - **Points of Interest**: the game's encounters you come across are kept in the list, in purple. Mark them **Visited** when you are done there, and put them back any time.
 - **Distant Blocks**: block markers (blocks with "Show On HUD" switched on) more than 5 km away stay off your screen until you want them.
 - **Ore** your detectors find becomes a marker that stays, in a list sorted by type and distance. Mark them **Mined out** when they are empty, and put them back any time.
+- **Size buttons**: one makes the marker icons smaller, the other the game's own HUD (toolbar, control hints, pitch indicator, status panels).
 
 ## Before you run it
 
@@ -18,7 +19,7 @@ save you care about first.
 
 ## Try it
 
-Unzip into `C:\Games\SE2GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
+Download the zip from the [Releases page](https://github.com/BLUNT-POV/SE2-GPS-HUD-Control/releases). Unzip it into `C:\Games\SE2GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
 in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it one of two ways:
 
 - **Option 1: double-click `launch.cmd`** in that folder. It finds Space Engineers 2 through Steam and
@@ -39,7 +40,7 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 ### The GPS list
 
-<img src="images/gps-list.webp" alt="The GPS list with System, Personal and Ore markers, and the Icons button at the top right" width="380">
+<img src="images/gps-list.webp" alt="The GPS list with System, Personal and Ore markers, and the HUD and Icons buttons at the top right" width="380">
 
 - The order is System, Personal, Ore. Minimize a header and it stays minimized, also after a restart.
 - **Show/hide button:** works on one place, all Points of Interest, one ore type or the whole Ore group.
@@ -146,7 +147,7 @@ The plugin adds no keys. One of the game's own is worth knowing:
 - An encounter without a working antenna can't be found.
 - The 5 km range for block markers is a set distance, you cannot change it. It does not apply to your own GPS points, antennas, fast travel or backpack markers.
   The game shows an antenna only within that antenna's own range.
-- `launch.cmd` starts GPS Control only. To run it together with another plugin, use Option 2.
+- `launch.cmd` starts GPS HUD Control only. To run it together with another plugin, use Option 2.
 - Prototype: single player only unless stated otherwise.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
 
@@ -159,6 +160,9 @@ The plugin adds no keys. One of the game's own is worth knowing:
 
 Uses [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`), MIT licence - see
 `0Harmony-LICENSE.txt`.
+
+The code in `SE2Core` comes from Keen Software House's prototype-engineers skill, also MIT licence - see
+`SE2Core/LICENSE.txt` (`SE2Core-LICENSE.txt` in the zip).
 
 ## Build from source
 
