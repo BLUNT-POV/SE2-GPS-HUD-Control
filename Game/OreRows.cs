@@ -157,35 +157,25 @@ internal static class OreRows
         return row;
     }
 
-    /// <summary>"Iron (24, 1.2 km, 20 shown, 3 mined out)": how many, the nearest one, how many of them are on the HUD. The headers have no bright/dim colours of their own.</summary>
+    /// <summary>"Iron (20 shown)": how many are on the HUD. Nothing more, the rows have the rest (user 2026-12-17: totals, distances
+    /// and mined-out counts made the line too long for the list).</summary>
     private static void RefreshHeaders(Screen screen)
     {
-        int all = 0, allShown = 0, allDone = 0;
-        foreach (var group in screen.Ore.FilteredChildren.OfType<Group>())
-        {
-            var (live, shown, done) = Describe(group, "mined out");
-            all += live;
-            allShown += shown;
-            allDone += done;
-        }
-        screen.Ore.Rename(all + allDone == 0 ? "Ore (none found yet)" : $"Ore ({all}{Shown(allShown, all)}{Done(allDone, "mined out")})");
-        Describe(screen.Poi, "visited");
+        var groups = screen.Ore.FilteredChildren.OfType<Group>().ToList();
+        foreach (var group in groups)
+            group.Rename(group.Kind + Count(Rows(group)));
+        screen.Ore.Rename("Ore" + Count(groups.SelectMany(Rows)));
+        screen.Poi.Rename(PoiName + Count(Rows(screen.Poi)));
     }
 
-    private static (int Live, int Shown, int Done) Describe(Group group, string doneWord)
+    private static IEnumerable<GPSMarkerViewModel> Rows(Group group) => group.FilteredChildren.OfType<GPSMarkerViewModel>();
+
+    private static string Count(IEnumerable<GPSMarkerViewModel> rows)
     {
-        var rows = group.FilteredChildren.OfType<GPSMarkerViewModel>().ToList();
-        var live = rows.Where(r => !IsDone(r)).ToList();
-        int shown = live.Count(r => !r.GPSMarker.Hidden), done = rows.Count - live.Count;
-        group.Rename(rows.Count == 0 ? $"{group.Kind} (none found yet)"
-            : live.Count == 0 ? $"{group.Kind} ({done} {doneWord})"
-            : $"{group.Kind} ({live.Count}, {Kilometres(live.Min(r => r.SortDistance))}{Shown(shown, live.Count)}{Done(done, doneWord)})");
-        return (live.Count, shown, done);
+        var all = rows.ToList();
+        return all.Count == 0 ? " (none)" : $" ({all.Count(r => !IsDone(r) && !r.GPSMarker.Hidden)} shown)";
     }
 
-    private static string Kilometres(float km) => km < 1 ? $"{km * 1000:0} m" : $"{km:0.0} km";
-    private static string Shown(int shown, int all) => shown == all ? "" : shown == 0 ? ", hidden" : $", {shown} shown";
-    private static string Done(int count, string word) => count == 0 ? "" : $", {count} {word}";
     private static bool IsDone(GPSMarkerViewModel row) => row.GPSMarker is SiteMarker { Done: true };
 
     // ---- buttons

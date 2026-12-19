@@ -3,13 +3,15 @@ using SE2Core;
 
 namespace SE2GPSControl;
 
-/// <summary>Which far-away markers the player has hidden and which GPS list headers are minimized. Kept in
-/// settings.json next to the plugin DLL, so it belongs to the player, not to a world or save.</summary>
+/// <summary>Which far-away markers the player has hidden, which GPS list headers are minimized and the sizes of the HUD icons and of the game's HUD.
+/// Kept in settings.json next to the plugin DLL, so it belongs to the player, not to a world or save.</summary>
 internal static class FarSettings
 {
     private sealed class Data
     {
         public bool HideBlocks { get; set; } = true;
+        public int IconPercent { get; set; } = 100;
+        public int HudPercent { get; set; } = 100;
         public SortedSet<string> Minimized { get; set; } = [];
     }
 
@@ -20,6 +22,35 @@ internal static class FarSettings
         Path.Combine(Path.GetDirectoryName(typeof(FarSettings).Assembly.Location) ?? AppContext.BaseDirectory, "settings.json");
 
     public static bool HideBlocks { get => Current.HideBlocks; set => SetHidden(() => Current.HideBlocks = value); }
+
+    /// <summary>100, 75 or 50.</summary>
+    public static int IconPercent
+    {
+        get => Current.IconPercent;
+        set
+        {
+            lock (Lock)
+            {
+                Current.IconPercent = value;
+                Log.Write($"HUD icon size: {value} %.");
+                Save();
+            }
+        }
+    }
+
+    /// <summary>100, 75 or 50.</summary>
+    public static int HudPercent
+    {
+        get => Current.HudPercent;
+        set
+        {
+            lock (Lock)
+            {
+                Current.HudPercent = value;
+                Save();
+            }
+        }
+    }
 
     public static bool IsMinimized(string header)
     {
@@ -47,6 +78,10 @@ internal static class FarSettings
             {
                 var data = JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath)) ?? new Data();
                 data.Minimized ??= [];
+                if (data.IconPercent is not (100 or 75 or 50))
+                    data.IconPercent = 100;
+                if (data.HudPercent is not (100 or 75 or 50))
+                    data.HudPercent = 100;
                 return data;
             }
         }

@@ -39,17 +39,27 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 ### The GPS list
 
+<img src="images/gps-list.webp" alt="The GPS list with System, Personal and Ore markers, and the Icons button at the top right" width="380">
+
 - The order is System, Personal, Ore. Minimize a header and it stays minimized, also after a restart.
 - **Show/hide button:** works on one place, all Points of Interest, one ore type or the whole Ore group.
   A bright row is shown on the HUD, a dim one is hidden.
 - **Visited / Mined out:** for points of interest and ore this takes the place of the delete button. The place is struck
   through, taken off the HUD and moved to the bottom of its group. The button then says **Put back**, to undo it.
-- Points of Interest and Ore headers show how many places there are, how far the nearest one is, and "hidden" when they
-  are all off the HUD.
+- Points of Interest, Ore and ore type headers show how many of their places are on the HUD, such as "Ice (12 shown)", or
+  "(none)" when nothing has been found yet. Distances are on the places themselves.
 - You can rename these places and copy their coordinates, like your own GPS points.
 - Colours on the HUD: missions orange, encounters purple, blocks dark blue, antennas green, ore light blue. Distant
   blocks have lighter text, because dark blue is hard to read.
 - Headers in the list have matching colours: Contracts orange, Points of Interest purple, Personal blue, Ore teal.
+- **Icon size:** the button right of the list's title ("Icons: 100%") makes the marker icons on the HUD smaller: 100, 75 or
+  50 %, then back to 100. Text keeps its size, and the map does not change.
+
+  | 100% | 75% | 50% |
+  |---|---|---|
+  | ![Marker with icons at 100%](images/icons-100.jpg) | ![Marker with icons at 75%](images/icons-75.png) | ![Marker with icons at 50%](images/icons-50.png) |
+- **HUD size:** the button beside it ("HUD: 100%") does the same for the game's own HUD: the toolbar, control hints, pitch
+  indicator with the speed and altitude boxes, and the status panels in the corners. Each piece shrinks towards the place it is fixed to.
 
 ### System: mission and contract markers
 
@@ -93,7 +103,7 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 - Points of interest and ore are kept per world in the `ore-sites` folder next to the DLL, not in the save. In a brand-new
   world they are kept from your first save on.
-- The Distant Blocks choice and the minimized headers are in `settings.json`, also next to the DLL.
+- The Distant Blocks choice, the icon and HUD sizes and the minimized headers are in `settings.json`, also next to the DLL.
 - Keep both when you update the plugin.
 - Only your own screen changes: block settings and other players are not affected.
 

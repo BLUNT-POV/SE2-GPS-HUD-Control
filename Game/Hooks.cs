@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!, FarText = null!, Colors = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!, FarText = null!, Colors = null!, Icons = null!, Hud = null!;
 
     public static void Declare()
     {
@@ -109,6 +109,23 @@ internal static class Hooks
         {
             f.NeedType("Keen.Game2.Client.UI.MapScreen.GPSItemEntry");
             f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSViewModel", "UpdateTreeItems", typeof(HeaderColors), nameof(HeaderColors.TreePostfix));
+        });
+
+        Icons = Feature.Define("HUD icon size button", f =>
+        {
+            const string renderer = "Keen.Game2.Client.GameSystems.GPS.GPSMarkerRenderSessionComponent";
+            f.Prefix(renderer, "DrawHUDMarkers", typeof(IconSize), nameof(IconSize.DrawPrefix));
+            f.Postfix(renderer, "DrawHUDMarkers", typeof(IconSize), nameof(IconSize.DrawPostfix));
+            f.Prefix("Keen.Game2.Client.GameSystems.GPS.GPSMarkerHelpers", "DisplayMarker", typeof(IconSize), nameof(IconSize.DisplayPrefix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSView", "InitializeComponent", typeof(IconSize), nameof(IconSize.ViewPostfix));
+        });
+
+        Hud = Feature.Define("HUD size button (toolbar, hints, flight HUD, status panels)", f =>
+        {
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSView", "InitializeComponent", typeof(HudSize), nameof(HudSize.ViewPostfix));
+            f.Postfix("Keen.Game2.Client.UI.HUD.Toolbar.ToolbarScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.ToolbarPostfix));
+            f.Postfix("Keen.Game2.Client.UI.HUD.Cockpit.CockpitHUDScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.CockpitPostfix));
+            f.Postfix("Keen.Game2.Client.UI.HUD.Character.CharacterHUDScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.CharacterPostfix));
         });
     }
 
