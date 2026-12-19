@@ -1,6 +1,6 @@
 # SE2 GPS HUD Control
 
-**[Watch the video on YouTube](https://www.youtube.com/watch?v=BzJ5f1K_Jjg)**
+[![YouTube](https://img.shields.io/badge/-FF0000?style=flat&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=BzJ5f1K_Jjg) **[Watch the video on YouTube](https://www.youtube.com/watch?v=BzJ5f1K_Jjg)**
 
 Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in control of the GPS markers on your HUD, and of the size of the HUD itself:
 
