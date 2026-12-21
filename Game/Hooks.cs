@@ -23,7 +23,7 @@ namespace SE2GPSControl.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!, FarText = null!, Colors = null!, Icons = null!, Hud = null!;
+    public static Feature Main = null!, Row = null!, Far = null!, Rows = null!, Text = null!, Ore = null!, Poi = null!, Layout = null!, FarText = null!, Colors = null!, Icons = null!, Hud = null!, Hint = null!;
 
     public static void Declare()
     {
@@ -126,6 +126,20 @@ internal static class Hooks
             f.Postfix("Keen.Game2.Client.UI.HUD.Toolbar.ToolbarScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.ToolbarPostfix));
             f.Postfix("Keen.Game2.Client.UI.HUD.Cockpit.CockpitHUDScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.CockpitPostfix));
             f.Postfix("Keen.Game2.Client.UI.HUD.Character.CharacterHUDScreen", "InitializeComponent", typeof(HudSize), nameof(HudSize.CharacterPostfix));
+            f.Postfix("Keen.Game2.Client.UI.TerminalScreen.TerminalScreen", "InitializeComponent", typeof(WindowSize), nameof(WindowSize.TerminalPostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.MapOverlayView", "InitializeComponent", typeof(WindowSize), nameof(WindowSize.MapOverlayPostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSView", "InitializeComponent", typeof(WindowSize), nameof(WindowSize.GpsViewPostfix));
+            f.Postfix("Keen.Game2.Client.UI.TerminalScreen.Blueprint.TerminalBlueprintsScreen", "InitializeComponent", typeof(WindowSize), nameof(WindowSize.BlueprintsPostfix));
+        });
+
+        // NEXT 3 (user 12-21): the game's hint box (e.g. "Press N to activate night vision") hides while the menu is open.
+        Hint = Feature.Define("Game hint box hidden while the terminal menu is open", f =>
+        {
+            const string hints = "Keen.Game2.Client.GameSystems.ContextualHintsSessionComponent";
+            HintOverMenu.Update = f.NeedMethod(hints, "UpdateNotification");
+            HintOverMenu.Hide = f.NeedMethod(hints, "HideNotification");
+            f.Postfix(hints, "UpdateNotification", typeof(HintOverMenu), nameof(HintOverMenu.UpdatePostfix));
+            f.Postfix("Keen.Game2.Client.UI.TerminalScreen.TerminalScreen", "InitializeComponent", typeof(HintOverMenu), nameof(HintOverMenu.TerminalPostfix));
         });
     }
 

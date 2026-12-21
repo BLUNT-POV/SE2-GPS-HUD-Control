@@ -161,7 +161,8 @@ internal static class HudSize
                 count++;
             }
         AlignMissionBoxes(MissionBoxesOnScreen());
-        Log.Write($"HUD size: {count} pieces set to {percent} %.");
+        int windows = WindowSize.Refresh();
+        Log.Write($"HUD size: {count} pieces and {windows} window pieces set to {percent} %.");
         SE2Ecosystem.HudScale.Publish(percent);
     }
 
