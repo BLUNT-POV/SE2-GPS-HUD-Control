@@ -133,6 +133,7 @@ internal static class Hooks
     public static void Tick()
     {
         MissionText.Tick();
+        HudSize.Tick();
         Poi.Run(Encounters.Tick);
         Ore.Run(OreSites.Tick);
     }

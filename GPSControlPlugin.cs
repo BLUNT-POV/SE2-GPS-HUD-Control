@@ -50,6 +50,9 @@ public class GPSControlPlugin : IPlugin, IDisposable
                     // only the features that are complete. Logs one ON/OFF line per feature.
                     try { Feature.InstallAll(new HarmonyLib.Harmony("se2.GPSControl".ToLowerInvariant())); }
                     catch (Exception ex) { Log.Write($"Install failed: {ex}"); }
+                    // Ecosystem: the user's other mods follow the HUD size (user 2026-12-21).
+                    SE2Ecosystem.HudScale.Publish(FarSettings.HudPercent);
+                    Log.Write($"HUD size {FarSettings.HudPercent} % shared with the other mods.");
                 }
 
                 // Game state is only safe to touch on the engine thread: queue a 1 Hz tick there.

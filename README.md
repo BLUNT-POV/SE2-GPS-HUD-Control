@@ -60,7 +60,8 @@ group and press the show/hide button, the same one you use for your own GPS poin
   |---|---|---|
   | ![Marker with icons at 100%](images/icons-100.jpg) | ![Marker with icons at 75%](images/icons-75.png) | ![Marker with icons at 50%](images/icons-50.png) |
 - **HUD size:** the button beside it ("HUD: 100%") does the same for the game's own HUD: the toolbar, control hints, pitch
-  indicator with the speed and altitude boxes, and the status panels in the corners. Each piece shrinks towards the place it is fixed to.
+  indicator with the speed and altitude boxes, the status panels in the corners, and the mission objective and colonization
+  boxes at the top left. Each piece shrinks towards the place it is fixed to.
 
 ### System: mission and contract markers
 
