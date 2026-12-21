@@ -62,6 +62,11 @@ group and press the show/hide button, the same one you use for your own GPS poin
 - **HUD size:** the button beside it ("HUD: 100%") does the same for the game's own HUD: the toolbar, control hints, pitch
   indicator with the speed and altitude boxes, the status panels in the corners, and the mission objective and colonization
   boxes at the top left. Each piece shrinks towards the place it is fixed to.
+  The game's own window (Character, Grid, Build, Contracts, Trade, Map) follows it too: at 75% and 50% it is drawn smaller
+  around the middle of the screen and made taller, so its bottom line and hints stay low and the lists and grids show more
+  rows. At 100% it is the game's own size.
+- **Hint box over the window:** the game's hint box (such as "Press N to activate night vision") is hidden while that
+  window is open and comes back when it closes.
 
 ### System: mission and contract markers
 
