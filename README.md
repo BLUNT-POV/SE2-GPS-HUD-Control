@@ -40,7 +40,7 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 ### The GPS list
 
-<img src="images/gps-list.webp" alt="The GPS list with System, Personal and Ore markers, and the HUD and Icons buttons at the top right" width="380">
+<img src="images/gps-list.png" alt="The GPS list at HUD 75% with System and Personal markers, and the HUD and Icons buttons at the top right" width="364">
 
 - The order is System, Personal, Ore. Minimize a header and it stays minimized, also after a restart.
 - **Show/hide button:** works on one place, all Points of Interest, one ore type or the whole Ore group.
