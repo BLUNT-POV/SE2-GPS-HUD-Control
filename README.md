@@ -65,6 +65,11 @@ group and press the show/hide button, the same one you use for your own GPS poin
   The game's own window (Character, Grid, Build, Contracts, Trade, Map) follows it too: at 75% and 50% it is drawn smaller
   around the middle of the screen and made taller, so its bottom line and hints stay low and the lists and grids show more
   rows. At 100% it is the game's own size.
+
+  | 100% | 75% | 50% |
+  |---|---|---|
+  | ![System map at 100%](images/hud-map-100.jpg) | ![System map at 75%](images/hud-map-75.jpg) | ![System map at 50%](images/hud-map-50.jpg) |
+  | ![Build blocks at 100%](images/hud-blocks-100.jpg) | ![Build blocks at 75%](images/hud-blocks-75.jpg) | ![Build blocks at 50%](images/hud-blocks-50.jpg) |
 - **Hint box over the window:** the game's hint box (such as "Press N to activate night vision") is hidden while that
   window is open and comes back when it closes.
 
