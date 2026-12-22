@@ -3,13 +3,14 @@ using SE2Core;
 
 namespace SE2GPSControl;
 
-/// <summary>Which far-away markers the player has hidden, which GPS list headers are minimized and the sizes of the HUD icons and of the game's HUD.
+/// <summary>Which far-away markers the player has hidden, whether the Colonization Progress banner is hidden, which GPS list headers are minimized and the sizes of the HUD icons and of the game's HUD.
 /// Kept in settings.json next to the plugin DLL, so it belongs to the player, not to a world or save.</summary>
 internal static class FarSettings
 {
     private sealed class Data
     {
         public bool HideBlocks { get; set; } = true;
+        public bool HideColonization { get; set; }
         public int IconPercent { get; set; } = 100;
         public int HudPercent { get; set; } = 100;
         public SortedSet<string> Minimized { get; set; } = [];
@@ -22,6 +23,20 @@ internal static class FarSettings
         Path.Combine(Path.GetDirectoryName(typeof(FarSettings).Assembly.Location) ?? AppContext.BaseDirectory, "settings.json");
 
     public static bool HideBlocks { get => Current.HideBlocks; set => SetHidden(() => Current.HideBlocks = value); }
+
+    public static bool HideColonization
+    {
+        get => Current.HideColonization;
+        set
+        {
+            lock (Lock)
+            {
+                Current.HideColonization = value;
+                Log.Write($"Colonization Progress banner switched {(value ? "off" : "on")} in the GPS list.");
+                Save();
+            }
+        }
+    }
 
     /// <summary>100, 75 or 50.</summary>
     public static int IconPercent

@@ -73,13 +73,17 @@ group and press the show/hide button, the same one you use for your own GPS poin
 - **Hint box over the window:** the game's hint box (such as "Press N to activate night vision") is hidden while that
   window is open and comes back when it closes.
 
+### System: Colonization Progress
+
+- The **Colonization Progress** row, first under System, shows or hides the Colonization Progress bar at the top left of
+  the HUD. Only this row controls it; hiding missions does not. It starts on.
+
 ### System: mission and contract markers
 
 - Find them under System > Contracts. The show/hide button now works on the HUD for them; in the plain game it only hides
   them on the map.
 - The mission is not cancelled, and the marker keeps following its target.
-- Hide every mission marker and the mission text box and the Colonization Progress bar at the top left disappear too.
-  Show one again and they come back.
+- Hide every mission marker and the mission text box at the top left disappears too. Show one again and it comes back.
 - While all of them are hidden, the next step's marker starts hidden too. If any is showing, new ones show.
 
 ### System: Points of Interest
@@ -115,7 +119,7 @@ group and press the show/hide button, the same one you use for your own GPS poin
 
 - Points of interest and ore are kept per world in the `ore-sites` folder next to the DLL, not in the save. In a brand-new
   world they are kept from your first save on.
-- The Distant Blocks choice, the icon and HUD sizes and the minimized headers are in `settings.json`, also next to the DLL.
+- The Distant Blocks and Colonization Progress choices, the icon and HUD sizes and the minimized headers are in `settings.json`, also next to the DLL.
 - Keep both when you update the plugin.
 - Only your own screen changes: block settings and other players are not affected.
 

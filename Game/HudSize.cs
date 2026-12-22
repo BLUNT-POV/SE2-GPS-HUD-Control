@@ -71,6 +71,7 @@ internal static class HudSize
     // Set once a HUD screen has been built (UI thread). Until then nothing is posted to the UI thread: posting from the
     // engine at game start, before the game's UI exists, came with a black screen at start (user 2026-12-21, 2 runs).
     private static volatile bool _hudBuilt;
+    public static bool HudBuilt => _hudBuilt;
 
     /// <summary>Engine thread, 1 Hz.</summary>
     public static void Tick()

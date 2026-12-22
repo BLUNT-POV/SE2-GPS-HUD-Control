@@ -17,20 +17,23 @@ using Vector3D = Keen.VRage.Library.Mathematics.Vector3D;
 namespace SE2GPSControl.Game;
 
 /// <summary>
-/// A row under System in the GPS screen: Distant Blocks (antennas and ore have their own groups: OreRows). It is a
+/// The rows under System in the GPS screen: Distant Blocks (antennas and ore have their own groups: OreRows) and
+/// Colonization Progress, the banner at the top left of the HUD. Each is a
 /// switch that looks like a marker, so the screen's own show/hide button, sound and bright/dim colours
 /// work on it. Its marker exists only inside this screen: it is never added to the game's marker
 /// lists, so it can't appear on the HUD or map and is never saved.
 /// </summary>
 internal static class FarRows
 {
-    private const string Id = "SE2GPSControl.Far.";
+    private const string Id = "SE2GPSControl.Far.", Colonization = "Colonization Progress";
 
     // One set per opened GPS screen; the rows are attached to it, so the game disposes them with it.
     private static readonly ConditionalWeakTable<GPSViewModel, GPSMarkerViewModel[]> Rows = new();
 
     private static bool IsRow(GPSMarkerViewModel? row)
         => row?.GPSMarker.Identifier?.StartsWith(Id, StringComparison.Ordinal) == true;
+
+    private static bool IsColonization(GPSMarkerViewModel? row) => row?.GPSMarker.Identifier == Id + Colonization;
 
     private static GPSMarkerViewModel[] Create(GPSViewModel screen, Entity player)
     {
@@ -40,10 +43,21 @@ internal static class FarRows
             Log.Write("GPS screen rows: ore marker type NOT FOUND, no rows added.");
             return [];
         }
-        Log.Write("GPS screen opened: distant blocks row added.");
+        var blocks = Row("Distant Blocks", FarSettings.HideBlocks, v => FarSettings.HideBlocks = v);
+        if (!Hooks.Text.On)
+        {
+            Log.Write("GPS screen opened: distant blocks row added, no colonization progress row (its feature is off).");
+            return [blocks];
+        }
+        Log.Write("GPS screen opened: distant blocks and colonization progress rows added.");
         return
         [
-            Row("Distant Blocks", FarSettings.HideBlocks, v => FarSettings.HideBlocks = v),
+            blocks,
+            Row(Colonization, FarSettings.HideColonization, v =>
+            {
+                FarSettings.HideColonization = v;
+                MissionText.Refresh();
+            }),
         ];
 
         GPSMarkerViewModel Row(string name, bool hidden, Action<bool> set)
@@ -90,11 +104,21 @@ internal static class FarRows
             __result = false;
     }
 
-    /// <summary>Postfix on GPSMarkerViewModel.Distance (getter): the limit, for sorting; the row says it in words.</summary>
+    /// <summary>Postfix on GPSMarkerViewModel.Distance (getter): the limit, for sorting; the row says it in words.
+    /// Colonization Progress has no distance: its column is left empty, and ComparePostfix places it.</summary>
     public static void DistancePostfix(GPSMarkerViewModel __instance, ref float __result)
     {
         if (IsRow(__instance))
             __result = (float)(FarMarkers.MaxDistance / 1000);
+    }
+
+    /// <summary>Postfix on GPSMarkerComparer.Compare: Colonization Progress is the first row under System, above the
+    /// groups, whichever way the list is sorted (user 2026-12-22).</summary>
+    public static void ComparePostfix(object? x, object? y, ref int __result)
+    {
+        bool a = IsColonization(x as GPSMarkerViewModel), b = IsColonization(y as GPSMarkerViewModel);
+        if (a != b)
+            __result = a ? -1 : 1;
     }
 
     // ---- "over 5 km" in the distance column, where a plain "5.00 km" looks like the distance to something
@@ -112,12 +136,16 @@ internal static class FarRows
         {
             bool row = IsRow(e.NewValue as GPSMarkerViewModel);
             if (row || Limits.TryGetValue(text, out _))
-                Hooks.Rows.Run(() => ShowLimit(text, row && Grid.GetColumn(text) == 1));
+                Hooks.Rows.Run(() =>
+                {
+                    ShowLimit(text, false);   // a reused text block may still carry the other row's words
+                    ShowLimit(text, row && Grid.GetColumn(text) == 1, IsColonization(e.NewValue as GPSMarkerViewModel) ? "" : null);
+                });
         });
     }
 
     /// <summary>Laid over the game's own text, which comes back when this is taken off.</summary>
-    public static void ShowLimit(TextBlock text, bool show)
+    public static void ShowLimit(TextBlock text, bool show, string? words = null)
     {
         if (Limits.TryGetValue(text, out var shown))
         {
@@ -126,7 +154,7 @@ internal static class FarRows
             Limits.Remove(text);
             shown.Dispose();
         }
-        else if (show && text.SetValue(TextBlock.TextProperty, $"over {FarMarkers.MaxDistance / 1000:0.#} km", BindingPriority.Animation) is { } over)
+        else if (show && text.SetValue(TextBlock.TextProperty, words ?? $"over {FarMarkers.MaxDistance / 1000:0.#} km", BindingPriority.Animation) is { } over)
             Limits.Add(text, over);
     }
 }

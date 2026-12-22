@@ -71,8 +71,49 @@ internal static class WindowSize
     public static void GpsViewPostfix(GPSView __instance)
     {
         var parts = __instance.GetLogicalDescendants().OfType<Control>().ToList();
-        Grow(parts.FirstOrDefault(c => c.GetType().Name == "BeveledBorder" && c.Height == 625), Layoutable.HeightProperty, 625, "GPS list box");
-        Grow(parts.FirstOrDefault(c => c.GetType().Name == "AdvancedTreeView" && c.MaxHeight == 625), Layoutable.MaxHeightProperty, 625, "GPS list");
+        var frame = parts.FirstOrDefault(c => c.GetType().Name == "BeveledBorder" && c.Height == 625);
+        var list = parts.FirstOrDefault(c => c.GetType().Name == "AdvancedTreeView" && c.MaxHeight == 625);
+        Grow(frame, Layoutable.HeightProperty, 625, "GPS list box");
+        Grow(list, Layoutable.MaxHeightProperty, 625, "GPS list");
+        if (frame != null && list != null)
+            FitInFrame(list, frame);
+    }
+
+    private static string _lastFit = "";
+
+    /// <summary>User 2026-12-22: the GPS list and its scroll bar ran past the bottom of the frame. The game lays the list
+    /// over the frame (both in the same grid row, not one inside the other) and lets it get as tall as the frame, with a
+    /// margin on top of that. So: same top edge, and the frame's height less the list's own margins, at every HUD size.</summary>
+    private static void FitInFrame(Control list, Control frame)
+    {
+        void Fit()
+        {
+            double height = Math.Max(0, frame.Height - list.Margin.Top - list.Margin.Bottom);
+            if (list.Height != height)
+                list.Height = height;
+        }
+        list.VerticalAlignment = VerticalAlignment.Top;   // stretched but limited in height, it would be centred in the row
+        Fit();
+        frame.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Layoutable.HeightProperty)
+                Hooks.Hud.Run(Fit);
+        };
+        list.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Layoutable.MarginProperty)
+                Hooks.Hud.Run(Fit);
+        };
+        list.SizeChanged += (_, _) => Dispatcher.UIThread.Post(() => Hooks.Hud.Run(() =>
+        {
+            if (list.TranslatePoint(new Point(0, list.Bounds.Height), frame) is not { } bottom)
+                return;
+            string fit = $"GPS list ends at {bottom.Y:0} px, its frame at {frame.Bounds.Height:0} px ({FarSettings.HudPercent} %)";
+            if (fit == _lastFit)
+                return;
+            _lastFit = fit;
+            Log.Write($"Window size: {fit}.");
+        }), DispatcherPriority.Background);
     }
 
     /// <summary>Postfix on TerminalBlueprintsScreen.InitializeComponent.</summary>

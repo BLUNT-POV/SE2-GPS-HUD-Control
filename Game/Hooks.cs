@@ -63,6 +63,7 @@ internal static class Hooks
             f.Prefix(screen, "set_SelectedMarker", typeof(FarRows), nameof(FarRows.SelectPrefix));
             f.Postfix(row, "get_IsReadOnly", typeof(FarRows), nameof(FarRows.ReadOnlyPostfix));
             f.Postfix(row, "get_Distance", typeof(FarRows), nameof(FarRows.DistancePostfix));
+            f.Postfix("Keen.Game2.Client.UI.MapScreen.GPSMarkerComparer", "Compare", typeof(FarRows), nameof(FarRows.ComparePostfix));
         }, Far);
 
         // One feature: the game's own ore markers are only kept off the HUD while ours are there instead.
