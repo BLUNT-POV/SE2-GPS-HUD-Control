@@ -171,6 +171,10 @@ The plugin adds no keys. One of the game's own is worth knowing:
 - Plugin: `%APPDATA%\SpaceEngineers2\GPSControl\`
 - Game: `%APPDATA%\SpaceEngineers2\Temp\Logs\` (search for "Plugin NOT loaded" if nothing happens)
 
+## License
+
+MIT, see `LICENSE` (`LICENSE.txt` in the zip): use, change and share it, and keep the copyright line and the licence text.
+
 ## Third-party
 
 Uses [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`), MIT licence - see
