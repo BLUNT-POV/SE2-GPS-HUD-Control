@@ -1,5 +1,7 @@
 # SE2 GPS HUD Control
 
+**Download:** [SE2-GPS-HUD-Control_v1.1.zip](https://github.com/BLUNT-POV/SE2-GPS-HUD-Control/releases/download/v1.1/SE2-GPS-HUD-Control_v1.1.zip)
+
 [![YouTube](https://img.shields.io/badge/-FF0000?style=flat&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=BzJ5f1K_Jjg) **[Watch the video on YouTube](https://www.youtube.com/watch?v=BzJ5f1K_Jjg)**
 
 Space Engineers 2 prototype plugin (`SE2GPSControl.dll`) that puts you in control of the GPS markers on your HUD, and of the size of the HUD itself:
@@ -18,6 +20,8 @@ checked by anyone. Only run it if you trust the person who gave you this zip, an
 save you care about first.
 
 ## Try it
+
+**Download:** [SE2-GPS-HUD-Control_v1.1.zip](https://github.com/BLUNT-POV/SE2-GPS-HUD-Control/releases/download/v1.1/SE2-GPS-HUD-Control_v1.1.zip)
 
 Download the zip from the [Releases page](https://github.com/BLUNT-POV/SE2-GPS-HUD-Control/releases). Unzip it into `C:\Games\SE2GPSControl`, or into your existing plugins folder if you already have one. Keep `0Harmony.dll`
 in the same folder as `SE2GPSControl.dll`; the plugin needs both. Then run it one of two ways:
